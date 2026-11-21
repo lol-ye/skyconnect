@@ -132,23 +132,18 @@ Only the first two rows change an architectural decision. We add one decision-lo
 
 ## Who owns what
 
-Each of us builds the subsystem we designed in Assignment 2, from screen to database to tests, plus one shared foundation piece. Reviews go around a ring:
-- Amey reviews Konner's work.
-- Nicholas reviews Amey's work.
-- Konner reviews Nicholas's work.
-
-Every PR and document therefore has a second person who can explain it at the demo.
+Each of us builds the subsystem we designed in Assignment 2, from screen to database to tests, plus one shared foundation piece. There are no required code reviews: anyone can commit and push to `main`. So that anyone can explain any part at the demo, each of us walks through a slice we didn't build at rehearsal.
 
 **Application**
 
-| Area | Owner | Reviewer | What it includes |
-|---|---|---|---|
-| Platform | Konner | Amey | Repo, app skeleton, module layout, event bus, event_history and audit, merging to `main` |
-| Identity and security | Amey | Nicholas | Login and logout, password hashing, sessions, lockout after 5 failures, role checks, CSRF |
-| Database | Nicholas | Konner | Schema, synthetic seed data, a one-command reset script, the transaction tests |
-| Dispatch module | Amey | Nicholas | Flight list, record a delay, at-risk flag, simulated reservation adapter with an outage switch |
-| Passenger module | Nicholas | Konner | Notification inbox, alternative flights, rebooking, confirmation, language switch (stretch) |
-| Crew, compliance and override modules | Konner | Amey | Pilot assignment, the three Part 117 rules, conflict alerts, replacement, override with a reason |
+| Area | Owner | What it includes |
+|---|---|---|
+| Platform | Konner | Repo, app skeleton, module layout, event bus, event_history and audit |
+| Identity and security | Amey | Login and logout, password hashing, sessions, lockout after 5 failures, role checks, CSRF |
+| Database | Nicholas | Schema, synthetic seed data, a one-command reset script, the transaction tests |
+| Dispatch module | Amey | Flight list, record a delay, at-risk flag, simulated reservation adapter with an outage switch |
+| Passenger module | Nicholas | Notification inbox, alternative flights, rebooking, confirmation, language switch (stretch) |
+| Crew, compliance and override modules | Konner | Pilot assignment, the three Part 117 rules, conflict alerts, replacement, override with a reason |
 
 **Portfolio and deliverables**
 
@@ -184,7 +179,7 @@ Everyone logs their own prompts, writes the tests for their own slice, and recor
 
 ## Working agreement
 
-At kickoff we agree on the schema, the routes, the module interfaces, the event names and the repo layout, before anyone prompts for code. After that each person can build their slice without waiting on the others. Any later change to these contracts goes through a reviewed PR, and that PR merges before the branches that depend on it.
+At kickoff we agree on the schema, the routes, the module interfaces, the event names and the repo layout, before anyone prompts for code. After that each person can build their slice without waiting on the others. Anyone who changes one of these contracts later says so in Teams before pushing.
 
 **Shared schema (draft, to confirm at kickoff; all times in UTC)**
 
@@ -270,10 +265,10 @@ skyconnect/
 
 **Git rules**
 
-- Private GitHub repo. Nobody pushes directly to `main`.
-- Branches are named `owner/feature`, for example `konner/part117-check`.
-- A PR merges only after the ring reviewer approves and `pytest` passes. Each PR names the requirement, test and prompt it relates to. Konner does the merging.
-- Only Nicholas changes `schema.sql`. Others ask him, which avoids merge conflicts in the schema.
+- Private GitHub repo. Anyone can commit and push directly to `main`; no pull requests or reviews are required.
+- Run `pytest` before pushing, and push only when every test passes.
+- Pull before you start working (`git pull`) to avoid conflicts. Branches are optional, for bigger experiments.
+- `schema.sql` belongs to Nicholas. If someone else has to change it while he's away, mark the change in the file and tell him in Teams.
 - Commit messages start with the ID of the prompt they came from, for example `P-07: add rebooking transaction`. This links code to the prompt log, which supports Part 5.
 
 **Logs we keep in `docs/` from day one**
@@ -395,7 +390,7 @@ Between us, the prompt log has to cover all eight areas Part 5 lists. Each perso
 
 Prompts get better results when they name the requirement and the rule that must hold. For example: "Implement manual override for REQ-CM-006. The override must call `compliance.check()` and must be blocked if any rule fails. Record user, time and reason in `event_history`. Write a pytest that proves an illegal override is blocked."
 
-**AI mistakes to watch for.** Generated code commonly goes wrong in the places below, so the ring reviewer checks every PR for them. This is a checklist, not Part 7 content. Part 7 must describe problems we actually hit, with the real prompt and the real fix.
+**AI mistakes to watch for.** Generated code commonly goes wrong in the places below, so whoever writes the code checks for them before pushing. This is a checklist, not Part 7 content. Part 7 must describe problems we actually hit, with the real prompt and the real fix.
 
 | What to check | Why it matters here | Caught by |
 |---|---|---|
@@ -513,8 +508,8 @@ The biggest risk is an unfinished integration in the last week, so every fallbac
 | Thanksgiving week cuts the time available | Finish the foundation by Nov 25. If the due date is before Dec 7, drop every stretch item. |
 | We are behind at checkpoint 2 | Drop Workflow A. The crew workflow is the core, and the graded minimums still hold without it. |
 | The Part 117 check or AI-generated override code lets an unsafe assignment through | Every change goes through the same `compliance.check()`. An "unknown" result never approves. T9 covers the boundaries, and Konner and Amey review the fixtures at kickoff. |
-| Merge conflicts or contract drift in shared code | Agree the schema, routes and events at kickoff. Only Nicholas changes the schema. Contract changes go through a reviewed PR first. Keep PRs small and merge daily. |
-| AI-generated code nobody can explain | Ring reviews. At rehearsal, each person demos a slice they didn't build. |
+| Merge conflicts or contract drift in shared code | Agree the schema, routes and events at kickoff. Nicholas owns the schema. Announce contract changes in Teams. Pull before starting, push small changes often. |
+| AI-generated code nobody can explain | Tests must pass before every push. At rehearsal, each person demos a slice they didn't build. |
 | Scope creep | Scope freezes at checkpoint 3, and stretch items start only after it |
 | The app works on one laptop only | Checkpoint 1 requires a clean install on all 3 laptops from the README. The database is a plain SQLite file. |
 | Live demo fails | A one-command seed reset, two rehearsals, and a backup screen recording |

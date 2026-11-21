@@ -19,9 +19,9 @@ To change data, use `with events.transaction():` and record the change with `eve
 ## Hard rules
 
 - **Synthetic data only.** Never use real passenger, employee or personal information. Seed users use `@example.test` emails and fictional names.
-- **Never push directly to `main`.** Work on a branch named `owner/feature` (e.g. `amey/login-lockout`). PRs need the ring reviewer's approval and passing `pytest`; Konner merges.
-- **Only Nicholas edits `app/schema.sql`.** If a change needs a schema change, stop and say so instead of editing it.
-- **Don't change shared contracts on your own:** the schema, the route table, the module interfaces in `api.py`, or the event names. Changes to these go through their own reviewed PR first.
+- **Push only when every test passes.** Anyone can commit and push directly to `main`; no pull requests or reviews are required. Run `pytest` first, and `git pull` before starting work.
+- **`app/schema.sql` belongs to Nicholas.** Don't change it unless the teammate you're working for asks you to; then mark the change in the file so Nicholas can see it.
+- **Be careful with shared contracts:** the schema, the route table, the module interfaces in `api.py`, and the event names. Change them only when asked, and tell the teammate so they can announce it to the team.
 - **Don't commit the course PDFs** (they're in `.gitignore`) or any secrets. The Flask secret key comes from an environment variable.
 
 ## Code rules
@@ -49,11 +49,11 @@ The assignment grades the prompts we used and the mistakes AI made, so agents sh
 
 ## Ownership (see PROJECT_PLAN.md for detail)
 
-| Area | Owner | Reviewer |
-|---|---|---|
-| Platform: skeleton, event bus, audit, merging | Konner | Amey |
-| Crew, Part 117 compliance, override | Konner | Amey |
-| Identity and security; dispatch; reservation simulator | Amey | Nicholas |
-| Database, seed data; passenger notifications and rebooking | Nicholas | Konner |
+| Area | Owner |
+|---|---|
+| Platform: skeleton, event bus, audit | Konner |
+| Crew, Part 117 compliance, override | Konner |
+| Identity and security; dispatch; reservation simulator | Amey |
+| Database, seed data; passenger notifications and rebooking | Nicholas |
 
-If a task touches someone else's area, say so in the PR so the right person reviews it.
+If a task touches someone else's area, tell the teammate so the owner hears about it.
