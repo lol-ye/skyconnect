@@ -302,7 +302,7 @@ If the due date is before December 7, D − 10 falls inside Thanksgiving. In tha
 
 ## Demo script
 
-The demo hits all 8 required items in about 10 minutes, and each person presents their own slice. Run `python seed.py` first so the data starts the same every time. The accounts and flights below are synthetic examples to put in the seed data.
+The demo hits all 8 required items in about 10 minutes, and each person presents their own slice. Run `flask --app app reset-db` first so the data starts the same every time. The accounts and flights below are synthetic examples to put in the seed data.
 
 1. **Login (Amey).** Log in as passenger `pat.rivera@example.test` with a wrong password. The app shows "Email or password is incorrect" and doesn't say which one was wrong. Then log in correctly. *Demo item 1.*
 2. **Second role (Amey).** In a private window, log in as dispatcher `dana.ops@example.test`. Try to record a delay of −30 minutes, and the app rejects it with a message. Then record a 3-hour delay on SC101, Miami to Atlanta. *Items 2 and 6.*
