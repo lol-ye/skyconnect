@@ -12,12 +12,18 @@
     <span class="notice">Prototype · synthetic data only</span>
     {% if session.get('role') %}
       <form class="logout" method="post" action="{{ url_for('identity.logout') }}">
-        <span>Signed in as {{ session['role'] }}</span>
+        <span>Signed in as {{ session.get('display_name') or session['role'] }} ({{ session['role'] }})</span>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit">Log out</button>
       </form>
     {% endif %}
   </header>
+  {% if config.DEV_LOGIN %}
+  <div class="dev-banner">
+    Dev sign-in is ON: anyone can sign in as any role.
+    <a href="{{ url_for('devtools.login') }}">Switch role</a>
+  </div>
+  {% endif %}
   <main>
     {% block content %}{% endblock %}
   </main>

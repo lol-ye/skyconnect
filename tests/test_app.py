@@ -17,7 +17,7 @@ WRONG_ROLE = [
     ("/audit/", "passenger"),
 ]
 
-PUBLIC_ENDPOINTS = {"static", "index", "identity.login", "identity.logout"}
+PUBLIC_ENDPOINTS = {"static", "index", "identity.login", "identity.logout", "devtools.login", "devtools.login_submit"}
 
 
 def test_login_page_loads(client):

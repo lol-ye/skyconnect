@@ -289,7 +289,7 @@ The foundation must be done before Thanksgiving. The remaining checkpoints count
 | Nov 26–29 | Thanksgiving | Optional work on your own slice; no merges expected | — |
 | D − 10 days | 2. Workflows end to end | Required: Workflow B runs through the UI on seed data, and its happy path has an automated test. Workflow A must reach the same state, or we drop it here. | Konner, Nicholas |
 | D − 7 days | 3. Hardened, scope frozen | Validation, error messages, server-side role checks and the reservation outage switch all work. All 10 planned tests exist. Stretch items can start now, and only if there is spare time. | Amey |
-| D − 4 days | 4. Code freeze, portfolio draft | Every portfolio section is drafted and traceability statuses are final. After this point only bug fixes are merged. | Konner |
+| D − 4 days | 4. Code freeze, portfolio draft | Every portfolio section is drafted and traceability statuses are final. The dev sign-in shortcut (`app/devtools.py`) is removed. After this point only bug fixes are merged. | Konner |
 | D − 3 days | Mac/Linux start script | Add `run.sh` (the Mac/Linux version of `run.ps1`) and test it from a fresh clone | Konner |
 | D − 2 days | 5. Demo rehearsal | Each of us runs the demo script once. A backup screen recording is saved. The seed reset works. | Everyone |
 | D − 1 day | 6. Submit | PDF, source code, README, diagrams, backlog, timeline, budget and AI declaration uploaded, with a copy saved in Teams. Each person submits their own peer evaluation. | Konner |

@@ -13,7 +13,10 @@ Needs Python 3.12 or newer. From the project folder in PowerShell:
 ```powershell
 .\run.ps1          # first run sets everything up, then starts the app
 .\run.ps1 -Reset   # wipe and reseed the database first (use before a demo)
+.\run.ps1 -DevLogin  # development only: sign in as any role at /dev/login
 ```
+
+`-DevLogin` exists until the real login is finished. Without it, `/dev/login` doesn't exist (404). While it's on, every page shows a yellow warning banner. Never use it for the demo.
 
 Then open http://127.0.0.1:5000. Press Ctrl+C to stop. If PowerShell blocks the script, run `powershell -ExecutionPolicy Bypass -File .\run.ps1`.
 

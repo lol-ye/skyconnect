@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Dev sign-in{% endblock %}
+{% block content %}
+  <h1>Dev sign-in</h1>
+  <p class="muted">Development shortcut. Sign in as any role without a password. Removed once the real login works.</p>
+  <div class="dev-roles">
+    {% for role, (user_id, name) in users.items() %}
+      <form method="post" action="{{ url_for('devtools.login_submit') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="role" value="{{ role }}">
+        <button type="submit">Sign in as {{ role }}</button>
+        <span class="muted">{{ name }}</span>
+      </form>
+    {% endfor %}
+  </div>
+{% endblock %}

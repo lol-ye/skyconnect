@@ -6,12 +6,14 @@
   .\run.ps1            # start; creates the database on the first run
   .\run.ps1 -Reset     # wipe and reseed the database first (use before a demo)
   .\run.ps1 -Port 5050 # use a different port
+  .\run.ps1 -DevLogin  # enable the development-only "sign in as any role" shortcut at /dev/login
 
 If PowerShell blocks the script, run:
   powershell -ExecutionPolicy Bypass -File .\run.ps1
 #>
 param(
     [switch]$Reset,
+    [switch]$DevLogin,
     [int]$Port = 5000
 )
 $ErrorActionPreference = 'Stop'
@@ -62,4 +64,15 @@ if ($Reset -or -not (Test-Path 'instance\skyconnect.sqlite')) {
 
 # 4. Start
 Write-Host "Starting SkyConnect at http://127.0.0.1:$Port  (press Ctrl+C to stop)"
-& $venvPython -m flask --app app run --port $Port
+if ($DevLogin) {
+    Write-Host "Dev sign-in is ON: open http://127.0.0.1:$Port/dev/login to sign in as any role."
+}
+# The variable is set only while the app runs, so it never lingers in your PowerShell session.
+$previousDevLogin = $env:SKYCONNECT_DEV_LOGIN
+if ($DevLogin) { $env:SKYCONNECT_DEV_LOGIN = '1' } else { $env:SKYCONNECT_DEV_LOGIN = $null }
+try {
+    & $venvPython -m flask --app app run --port $Port
+}
+finally {
+    $env:SKYCONNECT_DEV_LOGIN = $previousDevLogin
+}

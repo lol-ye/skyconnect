@@ -7,7 +7,12 @@ from app.db import init_db
 @pytest.fixture
 def app(tmp_path):
     app = create_app(
-        {"TESTING": True, "SECRET_KEY": "test-only", "DATABASE": str(tmp_path / "test.sqlite")}
+        {
+            "TESTING": True,
+            "SECRET_KEY": "test-only",
+            "DATABASE": str(tmp_path / "test.sqlite"),
+            "DEV_LOGIN": False,  # never depend on the shell's environment
+        }
     )
     with app.app_context():
         init_db()

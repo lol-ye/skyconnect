@@ -17,6 +17,8 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("SKYCONNECT_SECRET_KEY"),
         DATABASE=os.path.join(app.instance_path, "skyconnect.sqlite"),
+        # Development-only sign-in shortcut (app/devtools.py). Off unless explicitly enabled.
+        DEV_LOGIN=os.environ.get("SKYCONNECT_DEV_LOGIN") == "1",
     )
     if test_config:
         app.config.update(test_config)
@@ -36,9 +38,9 @@ def create_app(test_config=None):
     events.init_app(app)
     seed.init_app(app)
 
-    from . import audit, compliance, crew, dispatch, identity, passenger
+    from . import audit, compliance, crew, devtools, dispatch, identity, passenger
 
-    for module in (identity, dispatch, passenger, crew, compliance, audit):
+    for module in (identity, dispatch, passenger, crew, compliance, audit, devtools):
         module.init_app(app)
 
     from .identity.api import ROLE_HOME
