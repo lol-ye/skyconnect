@@ -10,6 +10,7 @@ SkyConnect is the CSC431/ECE412 final group project: a working, AI-assisted prot
 
 Setup is in `README.md` (Python 3.12 virtual environment in `.venv`).
 
+- One-step setup and start (Windows): `.\run.ps1` (add `-Reset` to reseed the database). The team is targeting Windows for now; a Mac `run.sh` is added before submission.
 - Reset and seed the database: `flask --app app reset-db`
 - Run the app: `flask --app app run`
 - Run the tests: `pytest` (run them before saying a change works)

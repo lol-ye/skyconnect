@@ -1,0 +1,65 @@
+<#
+.SYNOPSIS
+  Set up SkyConnect (first run only) and start it. Windows.
+
+.EXAMPLE
+  .\run.ps1            # start; creates the database on the first run
+  .\run.ps1 -Reset     # wipe and reseed the database first (use before a demo)
+  .\run.ps1 -Port 5050 # use a different port
+
+If PowerShell blocks the script, run:
+  powershell -ExecutionPolicy Bypass -File .\run.ps1
+#>
+param(
+    [switch]$Reset,
+    [int]$Port = 5000
+)
+$ErrorActionPreference = 'Stop'
+Set-Location -Path $PSScriptRoot
+
+$venvPython = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
+$versionCheck = 'import sys; sys.exit(0 if sys.version_info[:2] >= (3, 12) else 1)'
+
+# 1. Virtual environment (first run only)
+if (-not (Test-Path $venvPython)) {
+    $base = $null
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        & py -3.12 -c $versionCheck 2>$null
+        if ($LASTEXITCODE -eq 0) { $base = @('py', '-3.12') }
+    }
+    if (-not $base -and (Get-Command python -ErrorAction SilentlyContinue)) {
+        & python -c $versionCheck 2>$null
+        if ($LASTEXITCODE -eq 0) { $base = @('python') }
+    }
+    if (-not $base) {
+        throw 'Python 3.12 or newer was not found. Install Python 3.12 from https://www.python.org/downloads/ and run this script again.'
+    }
+    Write-Host 'Creating the virtual environment in .venv ...'
+    $exe = $base[0]
+    $baseArgs = @()
+    if ($base.Count -gt 1) { $baseArgs = $base[1..($base.Count - 1)] }
+    & $exe @baseArgs -m venv .venv
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $venvPython)) { throw 'Could not create the virtual environment.' }
+}
+
+# 2. Dependencies (only when requirements.txt has changed)
+$hashFile = Join-Path $PSScriptRoot '.venv\requirements.sha256'
+$newHash = (Get-FileHash -Path 'requirements.txt' -Algorithm SHA256).Hash.ToLower()
+$oldHash = ''
+if (Test-Path $hashFile) { $oldHash = (Get-Content -Path $hashFile -Raw).Trim() }
+if ($newHash -ne $oldHash) {
+    Write-Host 'Installing dependencies ...'
+    & $venvPython -m pip install --quiet --disable-pip-version-check -r requirements.txt
+    if ($LASTEXITCODE -ne 0) { throw 'Installing dependencies failed. See the messages above.' }
+    Set-Content -Path $hashFile -Value $newHash -Encoding ascii
+}
+
+# 3. Database (first run, or when -Reset is given)
+if ($Reset -or -not (Test-Path 'instance\skyconnect.sqlite')) {
+    & $venvPython -m flask --app app reset-db
+    if ($LASTEXITCODE -ne 0) { throw 'Resetting the database failed. See the messages above.' }
+}
+
+# 4. Start
+Write-Host "Starting SkyConnect at http://127.0.0.1:$Port  (press Ctrl+C to stop)"
+& $venvPython -m flask --app app run --port $Port

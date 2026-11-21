@@ -6,7 +6,20 @@ CSC431/ECE412 final group project: a local prototype of the SkyConnect Smart Fli
 - **Rules for AI coding agents:** [`AGENTS.md`](AGENTS.md)
 - **Evidence logs (prompts, AI mistakes, tests):** [`docs/`](docs/)
 
-## Setup (once)
+## Quick start (Windows)
+
+Needs Python 3.12 or newer. From the project folder in PowerShell:
+
+```powershell
+.\run.ps1          # first run sets everything up, then starts the app
+.\run.ps1 -Reset   # wipe and reseed the database first (use before a demo)
+```
+
+Then open http://127.0.0.1:5000. Press Ctrl+C to stop. If PowerShell blocks the script, run `powershell -ExecutionPolicy Bypass -File .\run.ps1`.
+
+A Mac/Linux script (`run.sh`) will be added before submission.
+
+## Manual setup (once)
 
 Needs Python 3.12.
 
