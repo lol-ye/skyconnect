@@ -14,7 +14,7 @@ Fill in from real runs only. Keep failures together with how they were fixed.
 | T6 Authorization restriction | REQ-SC-005 | Wrong role gets 403; another user's record gets 404 | Partial: wrong role gets a friendly 403 on every page; signed-out users are redirected to login; every route declares its roles. Record-ownership (404) cases not written yet | — |
 | T7 Failure condition | REQ-FS-005, AD-03, AD-04 | Friendly message, nothing changed, failure logged; unknown Part 117 result keeps the assignment pending | Partial: server errors show a friendly page with no stack trace; a failing subscriber doesn't undo the change | — |
 | T8 Performance | NFR-PER-001, NFR-PER-003 | Notice within 90 s; 95% of requests within 3 s | Not run yet | — |
-| T9 Part 117 boundaries | REQ-CM-002, NFR-COM-001 | Below / at / above each limit | Not run yet | — |
+| T9 Part 117 boundaries | REQ-CM-002, NFR-COM-001 | Below / at / above each limit | Rule level: every boundary in the plan's T9 table behaves as expected (9 h 59 min rest fails, 10 h 00 passes; 13 h 00 duty passes, 13 h 01 fails; 1-minute overlap fails, touching doesn't; midnight crossing and UTC−5 input correct; missing history is "unknown"). Not yet wired to the scheduler's assignment page | Pass (rule level) |
 | T10 Illegal override blocked | REQ-CM-006, NFR-SAF-001 | No-reason override refused; illegal one blocked and logged; legal one approved and logged | Not run yet | — |
 
 ## Run log
@@ -24,3 +24,5 @@ Fill in from real runs only. Keep failures together with how they were fixed.
 | 2026-11-21 | Konner (Claude Code) | `pytest` | 28 passed, 5 failed | Failures were a bug in the test, not the app: it searched for "don't", which the page shows HTML-escaped (AI-06) |
 | 2026-11-21 | Konner (Claude Code) | `pytest` | 33 passed | After fixing the test |
 | 2026-11-21 | Konner (Claude Code) | `flask --app app reset-db`, `flask --app app run`, requested each page | `/` and module pages redirect to `/login` when signed out; `/login` 200; unknown page 404 | Manual check of the running app |
+| 2026-11-21 | Konner (Codex agents + Claude Code) | `pytest` on `konner/part117-check` | 63 passed | 30 new compliance tests, written by a separate agent from the spec without seeing the implementation |
+| 2026-11-21 | Konner (Claude Code) | Mutation check: loosened each boundary on purpose, ran `pytest`, restored | Rest-before `<=`: 4 failed. Rest-after `<=`: 1 failed. 13 h `>=`: 1 failed. Restored: 63 passed | Shows the tests catch off-by-one mistakes at each limit (see AI-08 for a mistake made while running this) |

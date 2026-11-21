@@ -10,6 +10,7 @@ Required columns: AI Tool | How It Was Used | Major Output | Limitation/Problem 
 |---|---|---|---|---|
 | Claude Code (Claude Opus 5.5) | Read A1–A3 and the instructions; wrote one of the two project plans; compared the plans; merged them; set up the repo | `PROJECT_PLAN.md`, the architecture diagram, draft traceability matrix, test plan, backlog, sprint plan, timeline and budget | Overstated one finding and its own verification (AI-03); an inconsistent hours figure (AI-02); initially wrongly said it couldn't use the Codex CLI (AI-01) | Compared with an independent plan from a second model; checked A3 claims against the PDF text; recomputed backlog, staffing and budget totals |
 | Codex CLI (GPT-6.2-Astra) | Wrote an independent project plan from a structured prompt | `docs/prompts/P-03-codex-plan-output.md` | Schedule based on a 12-week model that didn't fit the real deadline; narrower scope (AI-04) | Compared against Claude's plan; its two A3 findings were checked against the PDF before use |
+| Codex CLI (GPT-6.2-Sol), two agents in parallel | Agent A implemented the simplified Part 117 check; Agent B wrote its tests from the same spec without seeing the code | `app/compliance/api.py`, `app/crew/api.py`, `tests/test_compliance.py` | Needed a precise shared spec; Claude's first launch of the agents failed silently (AI-07) | Independent tests passed against the implementation (63/63); Claude reviewed the code and mutation-tested each boundary |
 | Claude Docs | Hosted the first draft of Claude's plan for sharing | Shared planning doc | Now out of date; `PROJECT_PLAN.md` is the source of truth | — |
 
 Add each teammate's tools as they start using them.
@@ -24,6 +25,8 @@ Add each teammate's tools as they start using them.
 
 - Asking two different AI models for the same plan and comparing them caught mistakes neither caught alone: each found Part 1 issues the other missed.
 - AI tools can claim to have verified something they didn't fully check (AI-03). Check claims against the source before they go into a graded document.
+- Having one agent write code and a second write tests from the same spec, without seeing the code, gives tests that check the spec rather than copy the implementation. Deliberately breaking each limit (mutation testing) then shows the tests would catch real mistakes.
+- A tool's exit code isn't proof it worked: check what actually changed (AI-07, AI-08).
 - Planning artifacts graded for consistency (backlog hours, staffing, budget) need their arithmetic rechecked after every edit (AI-02).
 
 ## Timeline of what actually happened
@@ -32,6 +35,7 @@ Add each teammate's tools as they start using them.
 |---|---|
 | 2026-11-21 | Two AI plans written and compared; merged plan committed; private GitHub repo `skyconnect` created |
 | 2026-11-21 | App skeleton scaffolded on `konner/scaffold` (Python 3.12, Flask 3.1, SQLite); 33 tests passing; PR opened for review |
+| 2026-11-21 | Simplified Part 117 check built by two parallel Codex agents (one coding, one testing from the spec); 63 tests passing; pushed on `konner/part117-check` |
 
 ## Design notes for the architecture section (section 4)
 
