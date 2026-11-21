@@ -31,3 +31,11 @@ Add each teammate's tools as they start using them.
 | Date | Event |
 |---|---|
 | 2026-11-21 | Two AI plans written and compared; merged plan committed; private GitHub repo `skyconnect` created |
+| 2026-11-21 | App skeleton scaffolded on `konner/scaffold` (Python 3.12, Flask 3.1, SQLite); 33 tests passing; PR opened for review |
+
+## Design notes for the architecture section (section 4)
+
+- The event bus records each event in `event_history` in the same transaction as the change, and calls subscribers only after the commit. This is a simple stand-in for A3's transactional outbox: a failed change leaves no event, and a failing subscriber can't undo the change.
+- `event_history` is enforced as insert-only by database triggers, not just by convention (NFR-SAF-001 audit trail).
+- `compliance.check()` returns "unknown" until it is implemented, so nothing can be approved by accident.
+- A test fails if any route lacks `@require_role`, which enforces server-side authorization (AGENTS.md rule).

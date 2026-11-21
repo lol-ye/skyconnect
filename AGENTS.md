@@ -6,7 +6,15 @@ Instructions for AI coding agents (Codex, Claude Code and others) working in thi
 
 SkyConnect is the CSC431/ECE412 final group project: a working, AI-assisted prototype of a Smart Flight Operations Management System, plus a graded portfolio. **`PROJECT_PLAN.md` is the source of truth** for scope, ownership, schema, routes, tests and schedule. Read it before making changes, and don't contradict it without saying so.
 
-The app hasn't been scaffolded yet. Once it exists, setup, run and test commands go in `README.md`.
+## Commands
+
+Setup is in `README.md` (Python 3.12 virtual environment in `.venv`).
+
+- Reset and seed the database: `flask --app app reset-db`
+- Run the app: `flask --app app run`
+- Run the tests: `pytest` (run them before saying a change works)
+
+To change data, use `with events.transaction():` and record the change with `events.publish(...)` inside it. See `app/events.py`.
 
 ## Hard rules
 

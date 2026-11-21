@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+  <h1>Audit log</h1>
+  <p class="muted">Every recorded event, newest first. Rows are never changed or deleted.</p>
+  {% if events %}
+  <table>
+    <thead>
+      <tr><th>Time (UTC)</th><th>Event</th><th>Entity</th><th>Actor</th><th>Reason</th><th>Outcome</th></tr>
+    </thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td>{{ e['occurred_at'] }}</td>
+        <td>{{ e['type'] }}</td>
+        <td>{{ e['entity'] }} {{ e['entity_id'] if e['entity_id'] is not none }}</td>
+        <td>{{ e['actor_user_id'] if e['actor_user_id'] is not none else '—' }}</td>
+        <td>{{ e['reason'] or '—' }}</td>
+        <td>{{ e['outcome'] or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No events yet.</p>
+  {% endif %}
+{% endblock %}

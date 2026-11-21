@@ -1,0 +1,68 @@
+# SkyConnect
+
+CSC431/ECE412 final group project: a local prototype of the SkyConnect Smart Flight Operations Management System. All data is synthetic.
+
+- **Plan, scope and ownership:** [`PROJECT_PLAN.md`](PROJECT_PLAN.md)
+- **Rules for AI coding agents:** [`AGENTS.md`](AGENTS.md)
+- **Evidence logs (prompts, AI mistakes, tests):** [`docs/`](docs/)
+
+## Setup (once)
+
+Needs Python 3.12.
+
+**Windows (PowerShell)**
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+**Mac**
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Run
+
+```bash
+flask --app app reset-db   # drop, recreate and seed the database (instance/skyconnect.sqlite)
+flask --app app run        # http://127.0.0.1:5000
+```
+
+Optional: set `SKYCONNECT_SECRET_KEY` to any long random string so sessions survive a restart. Without it, the app uses a random key and logs a warning. Never commit a real key.
+
+## Test
+
+```bash
+pytest
+```
+
+## Layout
+
+| Path | What | Owner |
+|---|---|---|
+| `app/__init__.py` | App factory, error pages | Konner |
+| `app/events.py` | In-process event bus and `transaction()` | Konner |
+| `app/db.py`, `app/schema.sql`, `app/seed.py` | Database, schema, seed data | Nicholas |
+| `app/identity/` | Login, sessions, `require_role` | Amey |
+| `app/dispatch/` | Flights, delays, reservation simulator | Amey |
+| `app/passenger/` | Notifications, rebooking | Nicholas |
+| `app/crew/`, `app/compliance/`, `app/audit/` | Crew assignment, Part 117 check, audit log | Konner |
+| `tests/` | pytest suite | Everyone |
+
+## How modules change data
+
+```python
+from app import events
+
+with events.transaction() as conn:
+    conn.execute("UPDATE flights SET status = ? WHERE id = ?", ("delayed", flight_id))
+    events.publish("FlightDelayed", entity="flight", entity_id=flight_id,
+                   actor_user_id=user_id, new_value={"delay_minutes": 180})
+```
+
+The change and its `event_history` row commit together. Subscribers (`events.subscribe(...)` in a module's `init_app`) run after the commit.

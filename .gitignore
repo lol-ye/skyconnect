@@ -1,3 +1,11 @@
 # Course PDFs and Windows folder settings stay local
 *.pdf
 desktop.ini
+
+# Python and local runtime files
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+instance/
+.env
