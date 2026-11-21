@@ -1,0 +1,33 @@
+# Portfolio notes
+
+Running notes for portfolio sections that aren't covered by `prompt_log.md`, `ai_issues.md` or `test_results.md`. Add to them as things happen; write the final sections from them.
+
+## AI development declaration (section 15)
+
+Required columns: AI Tool | How It Was Used | Major Output | Limitation/Problem | How We Verified It.
+
+| AI tool | How it was used | Major output | Limitation / problem | How we verified it |
+|---|---|---|---|---|
+| Claude Code (Claude Opus 5.5) | Read A1–A3 and the instructions; wrote one of the two project plans; compared the plans; merged them; set up the repo | `PROJECT_PLAN.md`, the architecture diagram, draft traceability matrix, test plan, backlog, sprint plan, timeline and budget | Overstated one finding and its own verification (AI-03); an inconsistent hours figure (AI-02); initially wrongly said it couldn't use the Codex CLI (AI-01) | Compared with an independent plan from a second model; checked A3 claims against the PDF text; recomputed backlog, staffing and budget totals |
+| Codex CLI (GPT-6.2-Astra) | Wrote an independent project plan from a structured prompt | `docs/prompts/P-03-codex-plan-output.md` | Schedule based on a 12-week model that didn't fit the real deadline; narrower scope (AI-04) | Compared against Claude's plan; its two A3 findings were checked against the PDF before use |
+| Claude Docs | Hosted the first draft of Claude's plan for sharing | Shared planning doc | Now out of date; `PROJECT_PLAN.md` is the source of truth | — |
+
+Add each teammate's tools as they start using them.
+
+## Decisions and design changes (sections 4 and 6)
+
+- **2026-11-21, AD-09 (proposed):** the prototype is a modular monolith with an in-process event bus, replacing AD-01, AD-02, AD-06 and AD-07 for the prototype only. To confirm at kickoff.
+- **2026-11-21:** scope is crew workflow first; passenger rebooking is dropped at checkpoint 2 if we are behind. To confirm at kickoff.
+- **2026-11-21:** stack recommendation is Python 3.12, Flask, SQLite and pytest. To confirm at kickoff.
+
+## Lessons learned (section 14)
+
+- Asking two different AI models for the same plan and comparing them caught mistakes neither caught alone: each found Part 1 issues the other missed.
+- AI tools can claim to have verified something they didn't fully check (AI-03). Check claims against the source before they go into a graded document.
+- Planning artifacts graded for consistency (backlog hours, staffing, budget) need their arithmetic rechecked after every edit (AI-02).
+
+## Timeline of what actually happened
+
+| Date | Event |
+|---|---|
+| 2026-11-21 | Two AI plans written and compared; merged plan committed; private GitHub repo `skyconnect` created |
