@@ -1,0 +1,51 @@
+# AGENTS.md
+
+Instructions for AI coding agents (Codex, Claude Code and others) working in this repo. Teammates: Konner Bowles, Nicholas Badilla, Amey Malhotra.
+
+## What this project is
+
+SkyConnect is the CSC431/ECE412 final group project: a working, AI-assisted prototype of a Smart Flight Operations Management System, plus a graded portfolio. **`PROJECT_PLAN.md` is the source of truth** for scope, ownership, schema, routes, tests and schedule. Read it before making changes, and don't contradict it without saying so.
+
+The app hasn't been scaffolded yet. Once it exists, setup, run and test commands go in `README.md`.
+
+## Hard rules
+
+- **Synthetic data only.** Never use real passenger, employee or personal information. Seed users use `@example.test` emails and fictional names.
+- **Never push directly to `main`.** Work on a branch named `owner/feature` (e.g. `amey/login-lockout`). PRs need the ring reviewer's approval and passing `pytest`; Konner merges.
+- **Only Nicholas edits `app/schema.sql`.** If a change needs a schema change, stop and say so instead of editing it.
+- **Don't change shared contracts on your own:** the schema, the route table, the module interfaces in `api.py`, or the event names. Changes to these go through their own reviewed PR first.
+- **Don't commit the course PDFs** (they're in `.gitignore`) or any secrets. The Flask secret key comes from an environment variable.
+
+## Code rules
+
+- Stack: Python 3.12, Flask with server-rendered Jinja templates, SQLite through `sqlite3`, pytest. Confirm the stack in `PROJECT_PLAN.md` before adding dependencies, and pin every dependency in `requirements.txt`.
+- Every SQL query is parameterized. Never build SQL with f-strings or string concatenation.
+- Every route declares its allowed roles with `identity.require_role(...)`. Role checks happen on the server, not only by hiding buttons.
+- The signed-in user's id and role come from the session. Never trust a user id, crew id or actor sent in the request.
+- A module talks to another module only through events or that module's `api.py`. It never reads another module's tables.
+- Related writes (a change plus its `event_history` row) happen in one transaction. `event_history` is insert-only.
+- Store and compare all times in UTC.
+- Part 117 rules are the three **simplified** rules in `PROJECT_PLAN.md`. Don't invent other limits. A check result of `unknown` is never treated as a pass.
+- Users see friendly error messages, never stack traces. No `debug=True` in committed code.
+- Every feature comes with pytest tests. Map them to the T1–T10 test IDs in the plan where they apply.
+
+## Evidence logging (graded, so do it as you go)
+
+The assignment grades the prompts we used and the mistakes AI made, so agents should help record them **in the same session they happen**:
+
+- **`docs/prompt_log.md`**: add a row for each significant prompt. Use the next `P-NN` ID, today's date, the teammate's name (from `git config user.name` if unsure, or ask), the tool and model, the prompt copied exactly, its purpose, and the result. Long prompts go in `docs/prompts/`.
+- **`docs/ai_issues.md`**: when AI output turns out to be wrong (including your own), add an `AI-NN` row: problem → why it mattered → corrective prompt or action → result. Record real problems honestly; never invent or soften them.
+- **`docs/portfolio_notes.md`**: add decisions, rows for the AI declaration, lessons learned and notable events.
+- **`docs/test_results.md`**: record actual test runs, including failures and their fixes.
+- Commit messages start with the prompt ID the work came from, e.g. `P-12: add Part 117 rest check`.
+
+## Ownership (see PROJECT_PLAN.md for detail)
+
+| Area | Owner | Reviewer |
+|---|---|---|
+| Platform: skeleton, event bus, audit, merging | Konner | Amey |
+| Crew, Part 117 compliance, override | Konner | Amey |
+| Identity and security; dispatch; reservation simulator | Amey | Nicholas |
+| Database, seed data; passenger notifications and rebooking | Nicholas | Konner |
+
+If a task touches someone else's area, say so in the PR so the right person reviews it.
