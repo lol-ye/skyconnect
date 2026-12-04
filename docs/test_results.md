@@ -102,3 +102,8 @@ After `git fetch origin`, origin/main is ce9675e (merge of Nicholas’s database
 
 
 P-21 publication outcome: GitHub rejected the branch push because the active account ameymalhotra has READ permission on lol-ye/skyconnect. This is a repository-permission blocker, not a test failure; the pre-push result remains 85 passed in 4.02s. The reviewed code and evidence are committed locally pending Write access.
+
+
+## P-23 Main integration check (2026-12-03)
+
+Before merging into main, refreshed origin and ran `.venv/bin/python -m pytest -q` in the original clone using the existing Python 3.12.13 environment and pinned dependencies: **85 passed in 4.02s**. Remote main was ce9675e, already an ancestor of the tested branch, so the integration was a conflict-free fast-forward with no application changes. Only merge authorization/evidence notes were added afterward. Passenger notification, rebooking and passenger-facing outage behavior remain pending verification.

@@ -102,3 +102,8 @@ P-21 push outcome: `git push -u origin amey/identity-dispatch` was rejected with
 ### P-22 Successful push retry (2026-12-03)
 
 Following the user’s “try again”, `git push -u origin amey/identity-dispatch` succeeded and published dd7f7f8 to lol-ye/skyconnect. The previous P-21 permission blocker is resolved. Publication includes identity/dispatch code, tests, evidence logs and portfolio drafts; remote main was not modified. No application code changed during retry, and tests were not rerun; the latest recorded result remains 85 passed in 4.02s. Passenger integration and portfolio evidence gaps remain unchanged.
+
+
+### P-23 Main integration (2026-12-03)
+
+The user explicitly requested “just merge it to main”. Remote main remained ce9675e after refresh. The full pinned-dependency suite passed 85 tests in 4.02s before integration. Updated local main with `git pull --ff-only origin main`, then `git merge --ff-only amey/identity-dispatch` included all published code, tests, evidence and portfolio drafts without conflicts. Main is the authorized publication target for this session; earlier branch-only statements describe historical sessions. Passenger notification, rebooking and passenger-facing outage verification, actual instructor feedback and authentic prompt screenshots remain outstanding.
