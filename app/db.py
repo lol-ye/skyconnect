@@ -26,11 +26,16 @@ def close_db(exc=None):
         conn.close()
 
 
-def init_db():
-    """Drop and recreate every table from schema.sql."""
+def init_db(seed=None):
+    """Replace the schema and optional seed data in one transaction."""
     conn = get_db()
     with current_app.open_resource("schema.sql") as f:
-        conn.executescript(f.read().decode("utf-8"))
+        schema = f.read().decode("utf-8")
+    # executescript commits an existing transaction, so BEGIN inside the script.
+    with conn:
+        conn.executescript("BEGIN IMMEDIATE;\n" + schema)
+        if seed is not None:
+            seed(conn)
 
 
 def init_app(app):

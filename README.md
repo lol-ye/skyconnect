@@ -49,6 +49,8 @@ flask --app app reset-db   # drop, recreate and seed the database (instance/skyc
 flask --app app run        # http://127.0.0.1:5000
 ```
 
+The reset seeds the current UTC day. Pat Rivera (`pat.rivera@example.test`) holds booking 1 on SC101. SC105 serves the same route two hours later. The dispatcher and scheduler accounts are `dana.ops@example.test` and `sam.sched@example.test`. All seeded accounts use the local demo password `SkyConnect-demo`; the database stores salted Werkzeug hashes.
+
 Optional: set `SKYCONNECT_SECRET_KEY` to any long random string so sessions survive a restart. Without it, the app uses a random key and logs a warning. Never commit a real key.
 
 ## Test

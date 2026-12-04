@@ -1,0 +1,7 @@
+Let’s implement my database portion of SkyConnect. First check the current branch and working tree. Use my assigned branch if the team specifies one. Otherwise, create or switch to a local branch called `nick-database-passenger` from the team’s intended starting branch. Preserve any existing work. If you find changes whose ownership is unclear, pause before editing. Keep all work local for now.
+
+Read `PROJECT_PLAN.md`, the existing schema and reset code, and any available Assignment 3 database design. Check what the passenger, dispatch, crew, and authentication code already expects from the database. Then implement the schema, synthetic demo data, and one-command reset for my database assignment. Preserve the existing event-history behavior and use the team’s existing conventions. Leave the passenger UI and Amey’s reservation service for their own tasks.
+
+Verify the result using a disposable local database. Run the reset twice and show that each run produces the same usable demo state. Show me one fictional passenger, their current booking, and a plausible alternative flight. Run the relevant existing tests and report exactly what passed, failed, or could not run.
+
+Finish with the branch name, files changed, exact verification commands and results, and any decision I need to coordinate with a teammate. Flag any genuine AI-generated mistake we discover so I can document it for the portfolio.

@@ -89,4 +89,84 @@ AD-09 replaces AD-01, AD-02, AD-06 and AD-07 **for the prototype only**. AD-03 (
 
 ## 4.6 Database design
 
-*Nicholas: ERD and schema description.*
+A booking connects a passenger account to a flight. Each rebooking request records the booking, the original flight and the requested flight. On the crew side, duty periods supply each pilot’s work history, and compliance checks record the result for a pilot and an assignment. An assignment can exist before a user approves it.
+
+The diagram shows every primary key (PK) and foreign key (FK), plus selected fields for context. Each line is labeled with the foreign key in the child table. A crow’s foot means the parent can have many child rows, and a circle means zero is allowed.
+
+```mermaid
+erDiagram
+    users ||..o{ bookings : user_id
+    flights ||..o{ bookings : flight_id
+    bookings ||..o{ rebooking_requests : booking_id
+    flights ||..o{ rebooking_requests : from_flight_id
+    flights ||..o{ rebooking_requests : to_flight_id
+    users ||..o{ notifications : user_id
+    flights ||..o{ notifications : flight_id
+    crew_members ||..o{ crew_assignments : crew_id
+    flights ||..o{ crew_assignments : flight_id
+    users |o..o{ crew_assignments : approved_by
+    crew_members ||..o{ duty_periods : crew_id
+    crew_assignments ||..o{ compliance_checks : assignment_id
+    crew_members ||..o{ compliance_checks : crew_id
+
+    users {
+        INTEGER id PK
+        TEXT email
+        TEXT role
+    }
+    flights {
+        INTEGER id PK
+        TEXT flight_number
+        TEXT sched_dep
+    }
+    bookings {
+        INTEGER id PK
+        INTEGER user_id FK
+        INTEGER flight_id FK
+    }
+    rebooking_requests {
+        INTEGER id PK
+        INTEGER booking_id FK
+        INTEGER from_flight_id FK
+        INTEGER to_flight_id FK
+        TEXT request_id
+    }
+    notifications {
+        INTEGER id PK
+        INTEGER user_id FK
+        INTEGER flight_id FK
+        TEXT message
+    }
+    crew_members {
+        INTEGER id PK
+        TEXT employee_no
+        TEXT role
+    }
+    crew_assignments {
+        INTEGER id PK
+        INTEGER crew_id FK
+        INTEGER flight_id FK
+        INTEGER approved_by FK
+    }
+    duty_periods {
+        INTEGER id PK
+        INTEGER crew_id FK
+        TEXT duty_start
+        TEXT duty_end
+    }
+    compliance_checks {
+        INTEGER id PK
+        INTEGER assignment_id FK
+        INTEGER crew_id FK
+        TEXT result
+    }
+    event_history {
+        INTEGER id PK
+        TEXT event_id
+        TEXT entity
+        INTEGER entity_id
+        INTEGER actor_user_id
+    }
+```
+
+The audit table stands alone because SQLite declares no foreign keys on it. Its `entity`, `entity_id` and `actor_user_id` fields describe what happened and who acted. Two triggers preserve the history by blocking updates and deletes. [SQLite schema](../../app/schema.sql)

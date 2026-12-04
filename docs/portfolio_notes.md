@@ -12,10 +12,13 @@ Required columns: AI Tool | How It Was Used | Major Output | Limitation/Problem 
 | Codex CLI (GPT-6.2-Astra) | Wrote an independent project plan from a structured prompt | `docs/prompts/P-03-codex-plan-output.md` | Schedule based on a 12-week model that didn't fit the real deadline; narrower scope (AI-04) | Compared against Claude's plan; its two A3 findings were checked against the PDF before use |
 | Codex CLI (GPT-6.2-Sol), two agents in parallel | Agent A implemented the simplified Part 117 check; Agent B wrote its tests from the same spec without seeing the code | `app/compliance/api.py`, `app/crew/api.py`, `tests/test_compliance.py` | Needed a precise shared spec; Claude's first launch of the agents failed silently (AI-07) | Independent tests passed against the implementation (63/63); Claude reviewed the code and mutation-tested each boundary |
 | Claude Docs | Hosted the first draft of Claude's plan for sharing | Shared planning doc | Now out of date; `PROJECT_PLAN.md` is the source of truth | — |
+| Codex (GPT-6) | Implemented the database portion with Nicholas | Shared schema, seed, CLI reset and database tests | AI-10 and AI-11 | Disposable CLI resets, foreign key and normalized dump comparison, crew checks and full pytest suite |
 
 Add each teammate's tools as they start using them.
 
 ## Decisions and design changes (sections 4 and 6)
+
+- **2026-12-03 (P-16)** Demo times follow the reset day in UTC. Initial user IDs match the development sign-in sessions. Passwords use fresh Werkzeug salts. Schema replacement and seeding roll back together if either fails.
 
 - **2026-11-21, AD-09 (proposed):** the prototype is a modular monolith with an in-process event bus, replacing AD-01, AD-02, AD-06 and AD-07 for the prototype only. To confirm at kickoff.
 - **2026-11-21:** scope is crew workflow first; passenger rebooking is dropped at checkpoint 2 if we are behind. To confirm at kickoff.
