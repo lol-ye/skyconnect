@@ -29,7 +29,9 @@ Fill in from real runs only. Keep failures together with how they were fixed.
 | 2026-12-03 | Nicholas (Codex) | P-16 targeted double-reset test below | 1 failed, then 1 passed | Missing Flask application context fixed (AI-10). Compared full dumps with password hashes normalized after verifying each password. |
 | 2026-12-03 | Nicholas (Codex) | P-16 disposable CLI verification below | Both resets succeeded | Both queries returned Pat Rivera, confirmed booking 1, SC101 MIA–ATL, alternative SC105 with 40 seats. |
 | 2026-12-03 | Nicholas (Codex) | `.venv/bin/python -m pytest -q` | 74 passed | Includes three new database tests. |
+| 2026-12-03 | Konner (Claude Code) | `.venv\Scripts\python.exe -m pytest -q` | 74 passed | After pulling P-16 onto `main` on Windows; confirms Nicholas's database changes pass on Windows too. |
 | 2026-12-03 | Amey (Codex) | `python3.12 -m pytest -q` | 83 passed | Nine new identity and dispatch test cases. Python 3.12 used local dependency copies because direct package installation was unavailable. Several supporting dependency versions differ from the lock file. |
+| 2026-12-03 | Konner (Claude Code) | `.venv\Scripts\python.exe -m pytest -q` | 85 passed | After pulling Amey's identity and dispatch work (`369c79a`) onto `main` on Windows, using the pinned `.venv`. |
 
 ### P-16 verification commands
 
