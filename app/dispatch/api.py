@@ -1,6 +1,86 @@
-"""Dispatch API for other modules. OWNER: Amey.
+"""Dispatch owns the flight schedule and the simulated reservation provider."""
+from datetime import UTC, datetime, timedelta
 
-Planned (see "Module interfaces" in PROJECT_PLAN.md):
-    reservation_rebook(booking_id, to_flight_id, request_id) -> "confirmed" | "rejected" | "unavailable"
-        The simulated reservation adapter. Returns "unavailable" while the outage switch is on.
-"""
+from flask import current_app
+
+from .. import events
+from ..db import get_db
+
+
+def todays_flights():
+    start = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    end = start + timedelta(days=1)
+    return get_db().execute(
+        "SELECT id, flight_number, origin, destination, sched_dep, est_dep, status, version "
+        "FROM flights WHERE datetime(sched_dep) >= datetime(?) AND datetime(sched_dep) < datetime(?) "
+        "ORDER BY sched_dep, flight_number",
+        (start.isoformat(), end.isoformat()),
+    ).fetchall()
+
+
+class DelayError(ValueError):
+    def __init__(self, message, status):
+        super().__init__(message)
+        self.status = status
+
+
+def record_delay(flight_id, minutes, reason, actor_user_id, version=None):
+    """Apply total delay from scheduled departure and publish it after commit."""
+    with events.transaction() as conn:
+        flight = conn.execute(
+            "SELECT flight_number, sched_dep, est_dep, status, version FROM flights WHERE id = ?",
+            (flight_id,),
+        ).fetchone()
+        if flight is None:
+            raise DelayError("Flight not found.", 404)
+
+        scheduled = datetime.fromisoformat(flight["sched_dep"]).astimezone(UTC)
+        if scheduled.date() < datetime.now(UTC).date():
+            raise DelayError("Delays cannot be recorded for past flight dates.", 400)
+        if flight["status"] == "cancelled":
+            raise DelayError("This flight is cancelled.", 409)
+        if version is not None and version != flight["version"]:
+            raise DelayError("This flight changed. Review its current status and try again.", 409)
+
+        try:
+            estimated = (scheduled + timedelta(minutes=minutes)).isoformat()
+        except OverflowError as error:
+            raise DelayError("Enter a delay that produces a valid departure date.", 400) from error
+        if flight["status"] == "delayed" and estimated == flight["est_dep"]:
+            return
+
+        conn.execute(
+            "UPDATE flights SET est_dep = ?, status = ?, version = version + 1 WHERE id = ?",
+            (estimated, "delayed", flight_id),
+        )
+        events.publish(
+            "FlightDelayed",
+            entity="flight",
+            entity_id=flight_id,
+            actor_user_id=actor_user_id,
+            old_value={"est_dep": flight["est_dep"], "status": flight["status"]},
+            new_value={
+                "flight_number": flight["flight_number"],
+                "est_dep": estimated,
+                "status": "delayed",
+                "delay_minutes": minutes,
+            },
+            reason=reason,
+        )
+
+
+def reservation_is_unavailable():
+    return current_app.config.get("RESERVATION_OUTAGE", False)
+
+
+def set_reservation_outage(enabled):
+    current_app.config["RESERVATION_OUTAGE"] = enabled
+
+
+def reservation_rebook(booking_id, to_flight_id, request_id):
+    """Simulate the provider response. Passenger owns booking and seat writes."""
+    if reservation_is_unavailable():
+        return "unavailable"
+    if booking_id <= 0 or to_flight_id <= 0 or not request_id.strip():
+        return "rejected"
+    return "confirmed"

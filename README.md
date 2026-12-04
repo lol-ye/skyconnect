@@ -16,7 +16,7 @@ Needs Python 3.12 or newer. From the project folder in PowerShell:
 .\run.ps1 -DevLogin  # development only: sign in as any role at /dev/login
 ```
 
-`-DevLogin` exists until the real login is finished. Without it, `/dev/login` doesn't exist (404). While it's on, every page shows a yellow warning banner. Never use it for the demo.
+`-DevLogin` is a temporary development shortcut. Use `/login` to test real credentials. Without it, `/dev/login` doesn't exist (404). While it's on, every page shows a yellow warning banner. Never use it for the demo.
 
 Then open http://127.0.0.1:5000. Press Ctrl+C to stop. If PowerShell blocks the script, run `powershell -ExecutionPolicy Bypass -File .\run.ps1`.
 
@@ -50,6 +50,8 @@ flask --app app run        # http://127.0.0.1:5000
 ```
 
 The reset seeds the current UTC day. Pat Rivera (`pat.rivera@example.test`) holds booking 1 on SC101. SC105 serves the same route two hours later. The dispatcher and scheduler accounts are `dana.ops@example.test` and `sam.sched@example.test`. All seeded accounts use the local demo password `SkyConnect-demo`; the database stores salted Werkzeug hashes.
+
+Sign in as the dispatcher to view today's UTC flights, record a delay, or simulate a reservation outage. On SC101, enter 180 minutes and a reason to see the estimated departure and at-risk status update. The delay appears in the audit log.
 
 Optional: set `SKYCONNECT_SECRET_KEY` to any long random string so sessions survive a restart. Without it, the app uses a random key and logs a warning. Never commit a real key.
 
