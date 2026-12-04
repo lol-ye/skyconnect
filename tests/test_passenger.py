@@ -1,4 +1,6 @@
-"""T3 notification delivery and T6 inbox isolation with a simulated dispatcher."""
+"""T3 passenger workflows and T6 access control with a simulated dispatcher."""
+import re
+
 import pytest
 
 from app import events
@@ -61,3 +63,76 @@ def test_inbox_requires_signed_in_passenger(client, login_as):
     assert response.status_code == 302 and response.location.endswith("/login")
     login_as("dispatcher", 9002)
     assert client.get("/passenger/inbox").status_code == 403
+
+
+@pytest.fixture
+def sc101_delay(app):
+    with app.app_context():
+        init_db(seed_data)
+        with events.transaction() as conn:
+            conn.execute(
+                "UPDATE flights SET status = 'delayed', est_dep = replace(sched_dep, 'T12:', 'T15:') "
+                "WHERE id = ?", (101,),
+            )
+            events.publish("FlightDelayed", entity="flight", entity_id=101, actor_user_id=9002,
+                           new_value={"delay_minutes": 180})
+
+
+def test_t3_view_alternatives_from_notice_is_read_only(app, client, login_as, sc101_delay):
+    def state():
+        with app.app_context():
+            return list(get_db().iterdump())
+
+    before = state()
+    login_as("passenger", 9001)
+    inbox = client.get("/passenger/inbox").get_data(as_text=True)
+    [url] = re.findall(r'href="(/passenger/bookings/\d+/alternatives)"', inbox)
+    assert url == "/passenger/bookings/1/alternatives"
+    response = client.get(url)
+    assert response.status_code == 200
+    page = response.get_data(as_text=True)
+    assert "<td>SC105</td>" in page and "<td>40</td>" in page
+    assert "14:00</time>" in page and "Departure (UTC)" in page
+    assert "<td>SC101</td>" not in page and "<td>SC205</td>" not in page
+    assert before == state()
+    with app.app_context():
+        row = get_db().execute(
+            "SELECT b.status, f.flight_number, f.seats_available FROM bookings b "
+            "JOIN flights f ON f.id = b.flight_id WHERE b.id = ? AND b.user_id = ?", (1, 9001),
+        ).fetchone()
+        assert tuple(row) == ("confirmed", "SC101", 38)
+
+
+@pytest.mark.parametrize("change", [
+    {"seats_available": 0}, {"status": "cancelled"}, {"status": "delayed"},
+    {"hour": "11"}, {"origin": "ATL"}, {"destination": "MIA"},
+])
+def test_t3_no_eligible_alternatives(app, client, login_as, sc101_delay, change):
+    with app.app_context(), events.transaction() as conn:
+        conn.execute(
+            "UPDATE flights SET seats_available = ?, status = ?, origin = ?, destination = ?, "
+            "sched_dep = replace(sched_dep, 'T14:', ?) WHERE id = ?",
+            (change.get("seats_available", 40), change.get("status", "scheduled"),
+             change.get("origin", "MIA"), change.get("destination", "ATL"),
+             "T" + change.get("hour", "14") + ":", 105),
+        )
+    login_as("passenger", 9001)
+    result = client.get("/passenger/bookings/1/alternatives")
+    assert result.status_code == 200
+    assert b"No alternative flights are available" in result.data
+    assert b"SC105" not in result.data
+
+
+def test_t6_alternatives_requires_own_active_booking(app, client, login_as, sc101_delay):
+    url = "/passenger/bookings/1/alternatives"
+    assert client.get(url).status_code == 302
+    login_as("dispatcher", 9002)
+    assert client.get(url).status_code == 403
+    login_as("passenger", 9004)
+    assert client.get(url + "?user_id=9001").status_code == 404
+    assert client.get("/passenger/bookings/999/alternatives").status_code == 404
+    with app.app_context(), events.transaction() as conn:
+        conn.execute("UPDATE bookings SET status = ? WHERE id = ?", ("cancelled", 1))
+    login_as("passenger", 9001)
+    assert client.get(url).status_code == 404
+    assert url.encode() not in client.get("/passenger/inbox").data

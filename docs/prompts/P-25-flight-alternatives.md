@@ -1,0 +1,3 @@
+Continue on `nick-passenger-inbox`. Read the team’s rebooking requirements and check what Amey’s flight or reservation interface already provides. Implement the next passenger step: from Pat’s delay notice, let Pat view eligible alternative flights for the affected booking. Follow the team’s rules and existing module boundaries. If a required interface is missing, tell me exactly what’s missing.
+
+Using the synthetic demo data, verify that Pat sees SC105 as an alternative to SC101. Show the public flight number, departure time, and available seats. Verify that viewing alternatives leaves Pat booked on SC101 and leaves seat counts unchanged. Test the no-alternatives case, run the full test suite, and report the results. Leave the changes local for review.
