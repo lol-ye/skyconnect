@@ -19,6 +19,8 @@ Add each teammate's tools as they start using them.
 
 ## Decisions and design changes (sections 4 and 6)
 
+- **2026-12-04 (P-26)** Codex integrated Nicholas’s passenger form with Amey’s published simulator. Dispatch exposes the seat transfer to the passenger transaction. That transaction owns the booking change, request record and audit. Confirmed requests replay their receipt. An outage records a failure and permits retry with the same key. Verified with signed passenger form posts and seeded SQLite data. The delay fixture publishes the event directly.
+
 - **2026-12-04 (P-25)** Nicholas approved a local proposal for Amey to review. Dispatch owns the read-only `list_alternatives(flight_id)` lookup and returns flight ID, public number, estimated departure in UTC and available seats. Eligibility follows the seeded example in `tests/test_database.py` and uses the original scheduled departure as its time baseline. Codex verified the notice-to-alternatives page using a synthetic delay and compared database dumps across the GET requests.
 
 - **2026-12-03 (P-16)** Demo times follow the reset day in UTC. Initial user IDs match the development sign-in sessions. Passwords use fresh Werkzeug salts. Schema replacement and seeding roll back together if either fails.

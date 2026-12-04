@@ -136,3 +136,91 @@ def test_t6_alternatives_requires_own_active_booking(app, client, login_as, sc10
     login_as("passenger", 9001)
     assert client.get(url).status_code == 404
     assert url.encode() not in client.get("/passenger/inbox").data
+
+
+@pytest.fixture
+def rebook_form(client, login_as, sc101_delay):
+    login_as("passenger", 9001)
+    page = client.get("/passenger/bookings/1/alternatives").get_data(as_text=True)
+    form = re.search(r'<form method="post" action="(/passenger/bookings/1/rebook)">(.*?)</form>', page, re.S)
+    assert "Rebook</button>" in form[2]
+    return form[1], dict(re.findall(r'name="([^"]+)" value="([^"]*)"', form[2]))
+
+
+def booking_state(app):
+    with app.app_context():
+        db = get_db()
+        booking = db.execute(
+            "SELECT flight_id, version, status FROM bookings WHERE id = ? AND user_id = ?", (1, 9001)
+        ).fetchone()
+        seats = db.execute(
+            "SELECT seats_available FROM flights WHERE id IN (?, ?) ORDER BY id", (101, 105)
+        ).fetchall()
+        return tuple(booking), tuple(row[0] for row in seats)
+
+
+def test_t3_t5_rebook_confirmed_once(app, client, rebook_form):
+    from app.dispatch import api as dispatch
+
+    url, fields = rebook_form
+    assert booking_state(app) == ((101, 1, "confirmed"), (38, 40))
+    first = client.post(url, data=fields)
+    assert first.status_code == 200
+    assert b"Rebooking confirmed" in first.data and b"rebooked onto SC105" in first.data
+    assert booking_state(app) == ((105, 2, "rebooked"), (39, 39))
+
+    # A saved confirmation still works even if the provider subsequently goes down.
+    with app.app_context():
+        dispatch.set_reservation_outage(True)
+    replay = client.post(url, data=fields)
+    assert replay.status_code == 200 and b"rebooked onto SC105" in replay.data
+    assert booking_state(app) == ((105, 2, "rebooked"), (39, 39))
+    with app.app_context():
+        db = get_db()
+        assert db.execute("SELECT count(*) FROM rebooking_requests").fetchone()[0] == 1
+        assert db.execute("SELECT count(*) FROM event_history WHERE type = 'RebookingConfirmed'").fetchone()[0] == 1
+
+
+def test_t7_provider_outage_then_retry(app, client, rebook_form):
+    from app.dispatch import api as dispatch
+
+    url, fields = rebook_form
+    with app.app_context():
+        dispatch.set_reservation_outage(True)
+    response = client.post(url, data=fields)
+    assert response.status_code == 503 and b"Reservation system unavailable" in response.data
+    assert booking_state(app) == ((101, 1, "confirmed"), (38, 40))
+    with app.app_context():
+        db = get_db()
+        assert db.execute("SELECT outcome FROM event_history WHERE type = 'RebookingRejected'").fetchone()[0] == "unavailable"
+        assert db.execute("SELECT count(*) FROM rebooking_requests").fetchone()[0] == 0
+        dispatch.set_reservation_outage(False)
+    assert client.post(url, data=fields).status_code == 200
+    assert booking_state(app) == ((105, 2, "rebooked"), (39, 39))
+
+
+def test_t5_booking_write_failure_rolls_back_seats(app, client, rebook_form):
+    url, fields = rebook_form
+    with app.app_context():
+        db = get_db()
+        db.execute("CREATE TRIGGER injected_failure BEFORE UPDATE ON bookings "
+                   "BEGIN SELECT RAISE(ABORT, 'injected booking write failure'); END")
+    app.config["PROPAGATE_EXCEPTIONS"] = False
+    assert client.post(url, data=fields).status_code == 500
+    assert booking_state(app) == ((101, 1, "confirmed"), (38, 40))
+    with app.app_context():
+        db = get_db()
+        assert db.execute("SELECT count(*) FROM rebooking_requests").fetchone()[0] == 0
+        db.execute("DROP TRIGGER injected_failure")
+    assert client.post(url, data=fields).status_code == 200
+
+
+def test_t5_t6_rebook_validates_booking_and_target(app, client, rebook_form):
+    url, fields = rebook_form
+    assert client.post("/passenger/bookings/2/rebook", data=fields).status_code == 404
+    assert client.post(url, data={**fields, "version": "2"}).status_code == 409
+    assert client.post(url, data={**fields, "to_flight_id": "205"}).status_code == 409
+    with app.app_context(), events.transaction() as db:
+        db.execute("UPDATE flights SET seats_available = 0 WHERE id = ?", (105,))
+    assert client.post(url, data=fields).status_code == 409
+    assert booking_state(app) == ((101, 1, "confirmed"), (38, 0))
