@@ -24,6 +24,9 @@ Record every significant prompt as it happens. Copy the prompt exactly. Commit m
 | P-18 | 2026-12-03 | Nicholas Badilla | Codex (GPT-6) | [Exact prompt](prompts/P-18-passenger-inbox.md) | Deliver and isolate passenger delay notices | Implemented the subscriber and inbox on a local branch from the ERD commit. Tested Pat on SC101 and Ari on SC105 using a simulated delay. |
 | P-25 | 2026-12-04 | Nicholas Badilla | Codex (GPT-6) | [Exact prompt](prompts/P-25-flight-alternatives.md) | View alternatives from a delay notice | Added a passenger page and the approved local dispatch lookup. Verified the seeded SC105 result, empty state, access control and unchanged database. |
 | P-26 | 2026-12-04 | Nicholas Badilla | Codex (GPT-6) | [Exact prompt](prompts/P-26-passenger-rebook.md) | Complete the passenger rebooking form and confirmation | Verified success, replay, outage and rollback with Amey’s published reservation simulator and synthetic bookings. |
+| P-27 | 2026-12-04 | Nicholas Badilla | Codex (GPT-6) | [Exact prompt](prompts/P-27-t8-performance.md) | Publish rebooking and measure the planned T8 workload | Verified the remote rebooking commit, stopped the preview and ran the local T8 script. Both timing targets passed on disposable synthetic data. |
+| P-28 | 2026-12-05 | Nicholas Badilla | Codex (GPT-6) | Restart where you left off last night | Resume verification on the passenger branch | Confirmed the pushed rebooking revision and reran pytest and T8. T8 evidence remains local for review. |
+| P-29 | 2026-12-05 | Nicholas Badilla | Codex (GPT-6) | [Exact prompt](prompts/P-29-t8-portfolio.md) | Publish T8 evidence and draft portfolio section 8 locally | Verified the seed, recipient rule and separate timing records. Pre-push pytest passed all 89 tests. |
 
 ## Prompts to consider for the portfolio
 
