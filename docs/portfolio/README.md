@@ -11,7 +11,7 @@ The final report ("Final Portfolio PDF"). One file per section; Konner compiles 
 | 5 | Working application | Konner compiles; each writes their slice | [`05-working-application-amey.md`](05-working-application-amey.md) | Amey contribution drafted; complete team workflow evidence still required |
 | 6 | Requirements traceability | Konner | [`06-traceability.md`](06-traceability.md) | Draft, current status |
 | 7 | AI development process | Amey | [`07-ai-development-process.md`](07-ai-development-process.md) | Draft: ten recorded prompts; four authentic screenshots still needed |
-| 8 | Testing | Nicholas | — | — |
+| 8 | Testing | Nicholas | [08-testing.md](08-testing.md) | Draft for review |
 | 9 | AI problems found and corrected | Nicholas | — | — |
 | 10 | Product backlog | Amey | [`10-product-backlog.md`](10-product-backlog.md) | Draft: 15 items, 1,130 hours |
 | 11 | Sprint plan / timeline | Amey | [`11-sprint-plan-timeline.md`](11-sprint-plan-timeline.md) | Draft: four three-week sprints; dates are planning assumptions |
