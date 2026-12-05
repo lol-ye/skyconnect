@@ -35,3 +35,5 @@ The dates below are working-day start/finish dates within consecutive three-week
 M2–M4 are planned outcomes and have not been established by the present test suite. Current evidence is **85 passed in 4.24s** on Python 3.12.13 with applicable pinned dependencies. Passenger notification, rebooking and passenger-facing outage behavior are pending verification; request-latency and notification-timing measurements remain outstanding.
 
 For the actual student handoff, the next dependencies are passenger integration, complete workflow acceptance, authentic prompt screenshots, instructor feedback and final report assembly. The team must confirm the real deadline, review these planning assumptions, and map remaining work to that deadline. This draft does not claim that the November checkpoints in the original plan were achieved.
+
+**December 5 review update.** T3 passed from the dispatcher dashboard through passenger confirmation. The passenger outage and restart checks passed, and T8 met both targets on its sequential workload. Crew acceptance still needs evidence. [Section 8](08-testing.md) · [Nicholas’s review](../portfolio_notes.md#p-30-portfolio-review)

@@ -39,6 +39,7 @@ Record every significant prompt as it happens. Copy the prompt exactly. Commit m
 | P-27 | 2026-12-04 | Nicholas Badilla | Codex (GPT-6) | [Exact prompt](prompts/P-27-t8-performance.md) | Publish rebooking and measure the planned T8 workload | Verified the remote rebooking commit, stopped the preview and ran the local T8 script. Both timing targets passed on disposable synthetic data. |
 | P-28 | 2026-12-05 | Nicholas Badilla | Codex (GPT-6) | Restart where you left off last night | Resume verification on the passenger branch | Confirmed the pushed rebooking revision and reran pytest and T8. T8 evidence remains local for review. |
 | P-29 | 2026-12-05 | Nicholas Badilla | Codex (GPT-6) | [Exact prompt](prompts/P-29-t8-portfolio.md) | Publish T8 evidence and draft portfolio section 8 locally | Verified the seed, recipient rule and separate timing records. Pre-push pytest passed all 89 tests. |
+| P-30 | 2026-12-05 | Nicholas Badilla | Codex (GPT-6) | [Exact prompt](prompts/P-30-nicholas-handoff.md) | Complete transaction and passenger acceptance evidence, portfolio drafts and reviews | Combined dispatcher and passenger code, exercised Chrome and a fresh-process restart, and prepared the team review branch. |
 
 ## Prompts to consider for the portfolio
 

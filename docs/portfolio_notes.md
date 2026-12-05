@@ -112,3 +112,18 @@ Following the user’s “try again”, `git push -u origin amey/identity-dispat
 ### P-23 Main integration (2026-12-03)
 
 The user explicitly requested “just merge it to main”. Remote main remained ce9675e after refresh. The full pinned-dependency suite passed 85 tests in 4.02s before integration. Updated local main with `git pull --ff-only origin main`, then `git merge --ff-only amey/identity-dispatch` included all published code, tests, evidence and portfolio drafts without conflicts. Main is the authorized publication target for this session; earlier branch-only statements describe historical sessions. Passenger notification, rebooking and passenger-facing outage verification, actual instructor feedback and authentic prompt screenshots remain outstanding.
+
+## P-30 portfolio review
+
+Nicholas’s assigned review of Amey’s December 3 drafts, checked against the combined checkout on December 5. The drafts retain their dated run history. The following conclusions update the handoff for compilation.
+
+| Section | Review finding | Action before final PDF |
+|---|---|---|
+| 7 · AI process | Ten selected prompts meet the 8–12 range. The two historical P-18 entries have different authors and exact-prompt files. Login templates support the UI example. Four figures are proposed, with no authentic captures attached. | Label P-18 by author. Each person supplies an original prompt/output capture; select one genuine before/after correction. Date the 85-test baseline and cite section 8 for later results. |
+| 10 · Backlog | PB-01–15 each have a sprint and estimate. The four allocations reconcile to 230, 300, 320 and 280 hours. PB-08, passenger outage handling and T8 now have direct evidence. | Update the December 3 delivery paragraph for T3/T5/T7/T8. Crew acceptance, CI and wireframe evidence still need owners’ confirmation. |
+| 11 · Timeline | Four three-week sprints cover Jan 4–Mar 26, 2027. Their hour totals match the backlog. Actual course dates are outstanding. | Keep the professional scenario dates labelled as assumptions. Konner should supply the real submission and demo dates and crew milestone evidence. |
+| 12 · Budget | 840 developer hours plus 290 tester hours gives 1,130 hours. At $100/hour, labor is $113,000, overhead is $33,900 and tools are $480, totaling $147,380. Sprint 4 allocates 130 hours to one tester across three weeks (43.3 h/week). | Confirm the tool allowance and peak capacity or redistribute those hours. |
+| 14 · Lessons | Amey’s paragraph traces to his redirect and branch checks. Nicholas’s draft now covers the restart and two recipient fixtures. | Nicholas and Amey review their own wording. Konner supplies his own paragraph. |
+| 15 · Declaration | The recorded tools, outputs, limitations and verification methods correspond to the prompt/issue logs. The December 5 addendum covers passenger code, benchmarking, integration and portfolio drafting. | Each person confirms tool/model labels, any additional uses and final wording. |
+
+The section 4.6 ERD link resolves to the editable Mermaid source. Check figure labels again at final PDF page size. The passenger/database slice for section 5 and updated sections 3, 8, 9 and 13 are indexed in the [portfolio](portfolio/README.md).

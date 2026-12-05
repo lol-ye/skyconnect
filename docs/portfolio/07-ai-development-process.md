@@ -39,3 +39,5 @@ No authentic prompt-to-output screenshots are included with this draft. Collect 
 | 7.4 | A genuine before/after of AI-12 or another recorded error, its correction and passing check | Needed; select an error with recoverable evidence |
 
 Captions should identify prompt ID, person, tool, output and what was checked. These four figures would satisfy the brief’s 3–5 range once supplied. The present draft does not claim screenshot completion.
+
+**December 5 review update.** T3 passed from the dispatcher dashboard through passenger confirmation. The passenger outage and restart checks passed, and T8 met both targets on its sequential workload. Crew acceptance still needs evidence. [Section 8](08-testing.md) · [Nicholas’s review](../portfolio_notes.md#p-30-portfolio-review)

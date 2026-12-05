@@ -6,18 +6,18 @@ The final report ("Final Portfolio PDF"). One file per section; Konner compiles 
 |---|---|---|---|---|
 | 1 | Executive summary | Konner | — | Written last |
 | 2 | SkyConnect problem | Konner | [`02-skyconnect-problem.md`](02-skyconnect-problem.md) | Draft |
-| 3 | Key requirements | Nicholas | — | — |
-| 4 | Final architecture / database design | Konner (architecture), Nicholas (ERD) | [`04-architecture.md`](04-architecture.md) | Architecture draft with editable database ERD in section 4.6 |
-| 5 | Working application | Konner compiles; each writes their slice | [`05-working-application-amey.md`](05-working-application-amey.md) | Amey contribution drafted; complete team workflow evidence still required |
+| 3 | Key requirements | Nicholas | [03-key-requirements.md](03-key-requirements.md) | Draft for review |
+| 4 | Final architecture / database design | Konner (architecture), Nicholas (ERD) | [`04-architecture.md`](04-architecture.md) | Architecture draft with [editable ERD in section 4.6](04-architecture.md#46-database-design) |
+| 5 | Working application | Konner compiles; each writes their slice | [Dispatch](05-working-application-amey.md) · [Passenger and database](05-working-application-nicholas.md) | Crew contribution and final compilation pending |
 | 6 | Requirements traceability | Konner | [`06-traceability.md`](06-traceability.md) | Draft, current status |
 | 7 | AI development process | Amey | [`07-ai-development-process.md`](07-ai-development-process.md) | Draft: ten recorded prompts; four authentic screenshots still needed |
 | 8 | Testing | Nicholas | [08-testing.md](08-testing.md) | Draft for review |
-| 9 | AI problems found and corrected | Nicholas | — | — |
+| 9 | AI problems found and corrected | Nicholas | [09-ai-problems.md](09-ai-problems.md) | Draft for review |
 | 10 | Product backlog | Amey | [`10-product-backlog.md`](10-product-backlog.md) | Draft: 15 items, 1,130 hours |
 | 11 | Sprint plan / timeline | Amey | [`11-sprint-plan-timeline.md`](11-sprint-plan-timeline.md) | Draft: four three-week sprints; dates are planning assumptions |
 | 12 | Staffing and budget | Amey | [`12-staffing-budget.md`](12-staffing-budget.md) | Draft: $147,380; basis and tool allowance need team confirmation |
-| 13 | Feedback received and improvements | Nicholas | [`13-feedback-amey.md`](13-feedback-amey.md) | Amey contribution drafted; actual instructor feedback and revised-artifact evidence needed |
-| 14 | Lessons learned | Amey | [`14-lessons-learned.md`](14-lessons-learned.md) | Amey paragraph drafted for personal review; teammate paragraphs needed |
+| 13 | Feedback received and improvements | Nicholas | [Combined draft](13-feedback-improvements.md) · [Amey’s contribution](13-feedback-amey.md) | Awaiting marked submissions and revised pages |
+| 14 | Lessons learned | Amey | [`14-lessons-learned.md`](14-lessons-learned.md) | Amey and Nicholas drafted paragraphs for personal review. Konner’s paragraph is pending. |
 | 15 | AI-use declaration | Amey | [`15-ai-use-declaration.md`](15-ai-use-declaration.md) | Draft from logs; each teammate must confirm actual tools and use |
 
 Raw material for several sections is already in `docs/` (prompt log, AI issues, test results, portfolio notes) and in `PROJECT_PLAN.md`.
@@ -29,7 +29,7 @@ The assignment asks for a concise report: summaries and key artifacts, not full 
 
 Drafts dated 2026-12-03 follow the final assignment brief, *ECE412-Final Group Assignment.pdf* (local source: `/Users/ameymalhotra/Downloads/ECE412-Final Group Assignment.pdf`, nine pages), the repo plan, prompt/AI-issue logs and the P-19 test evidence. Sections 5 and 13 are Amey’s contributions for the compiling owners; existing sections 2, 4 and 6 were preserved.
 
-The latest recorded full suite is **85 passed in 4.24s**, Python **3.12.13**, applicable pinned dependencies. Documentation drafting did not rerun pytest or change application code. Passenger notification, rebooking and passenger-facing outage behavior remain **pending verification**. The 85-test total does not prove the brief’s complete-workflow requirement or unmeasured performance requirements.
+At P-20 the latest recorded full suite was **85 passed in 4.24s**, Python **3.12.13**, applicable pinned dependencies. Documentation drafting did not rerun pytest or change application code. Passenger notification, rebooking and passenger-facing outage behavior remain **pending verification**. The 85-test total does not prove the brief’s complete-workflow requirement or unmeasured performance requirements.
 
 Before final compilation:
 
@@ -46,3 +46,7 @@ No instructor attribution, screenshot, teammate endorsement, acceptance result o
 ## P-21 publication update (2026-12-03)
 
 The user subsequently authorized pushing the work. Fresh pre-push verification passed **85 tests in 4.02s**, Python 3.12.13 with pinned dependencies; this supersedes the earlier runtime as the latest recorded run while preserving the original P-19 evidence. The publication target is amey/identity-dispatch. Nicholas’s database commits have now landed on remote main through ce9675e; earlier branch/local-only notes above describe the state at their original sessions. Draft review gaps and pending passenger verification still apply.
+
+## December 5 handoff
+
+The combined passenger and dispatcher acceptance run, restart evidence and two dated performance runs are in [section 8](08-testing.md). Nicholas’s [review findings for sections 7, 10–12, 14 and 15](../portfolio_notes.md#p-30-portfolio-review) supersede the December 3 passenger status.
