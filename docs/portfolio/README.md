@@ -11,7 +11,7 @@ The final report ("Final Portfolio PDF"). One file per section; Konner compiles 
 | 5 | Working application | Konner compiles; each writes their slice | — | When the workflows work |
 | 6 | Requirements traceability | Konner | [`06-traceability.md`](06-traceability.md) | Draft, current status |
 | 7 | AI development process | Amey | — | — |
-| 8 | Testing | Nicholas | — | — |
+| 8 | Testing | Nicholas | [08-testing.md](08-testing.md) | Draft for review |
 | 9 | AI problems found and corrected | Nicholas | — | — |
 | 10 | Product backlog | Amey | — | — |
 | 11 | Sprint plan / timeline | Amey | — | — |
