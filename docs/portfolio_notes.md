@@ -52,3 +52,63 @@ Add each teammate's tools as they start using them.
 - `event_history` is enforced as insert-only by database triggers, not just by convention (NFR-SAF-001 audit trail).
 - `compliance.check()` returns "unknown" until it is implemented, so nothing can be approved by accident.
 - A test fails if any route lacks `@require_role`, which enforces server-side authorization (AGENTS.md rule).
+
+### P-18 Identity, dispatch, and reservation integration
+
+- Assignment 3 sections 4 and 6 call for centralized identity, server-side authorization, an auditable flight update, an event to drive notifications, and a separate reservation adapter. The local prototype uses Flask sessions, role decorators, and the SQLite event bus covered by AD-09 and the team's prototype integration decisions.
+- The dashboard marks delayed flights at risk from committed flight status. Delay minutes are the total from scheduled departure. The prototype publishes `FlightDelayed`, the repository's event name for the delay described in Assignment 3. The event's `new_value` carries `flight_number`, `est_dep`, `status`, and `delay_minutes`.
+- The outage switch is in memory for the running local app and resets on restart. Passenger code owns the booking transaction and the user-facing outage response. It calls `app.dispatch.api.reservation_rebook(booking_id, to_flight_id, request_id)` for the simulated provider result.
+- AI declaration evidence for section 15. Codex generated the login, dispatch, reservation simulator, and integration tests. Review checked the repository contracts and Assignment 3. Tests exercised live Flask request handling, the CSRF tokens, SQLite writes, and the event subscriber interface.
+
+
+### P-19 Original clone and portfolio handoff (2026-12-03)
+
+- Original clone was clean on main at 19d1794 before transfer. Remote refresh succeeded. Nicholas’s commits 21ed23c (database and seed) and 449203b (ERD) are on origin/nick-database-passenger, not origin/main. Local amey/identity-dispatch now starts at 449203b; main was left unchanged. The temporary clone's working files were left intact.
+- All 14 P-18 files were copied and compared byte-for-byte before further work: README; identity and dispatch api/routes; stylesheet; login/dispatch templates; identity/dispatch tests; prompt, AI-issue, test and portfolio logs; P-18 prompt source. There were no existing original-clone edits or teammate overlaps to reconcile. Schema, seed, event names and production module interfaces were preserved.
+- P-19 adds two tests (durable delay event contract; real delay/audit rollback and successful retry), strengthens outage snapshots, and records this continuation prompt and actual pinned-dependency runs. 83 transferred tests passed; final suite has 85 passing tests. AI-13 records the mistaken main-branch claim and correction.
+
+#### Amey’s assigned portfolio sections still needing work
+
+| Section | Current evidence | Remaining work |
+|---|---|---|
+| 5 Working application (own slice) | README and passing identity/dispatch tests | Write the concise implementation/demo contribution for Konner; rehearse after passenger integration |
+| 7 AI development process | P-18/P-19, earlier team prompts, AI-12/AI-13 | Draft the section; select 8–12 prompts covering the required areas and collect 3–5 genuine screenshots with team evidence |
+| 10 Product backlog | Draft PB-01–PB-15 in PROJECT_PLAN.md | Turn the draft into the portfolio artifact and confirm requirement links, priorities and estimates |
+| 11 Sprint plan/timeline | Four-sprint, 12-week model in the plan | Finalize artifact and assumptions with the team; confirm actual deadline and distinguish professional planning dates from the student schedule |
+| 12 Staffing/budget | 1,130 h and $147,380 professional model in the plan | Confirm budget basis and staffing assumptions; recheck arithmetic and produce final section |
+| 13 Feedback (own A1–A3 sections) | Self-found issues in the plan | Obtain real instructor comments and document Amey’s actual corrections; do not invent feedback |
+| 14 Lessons learned | Raw team notes and this transfer/integration experience | Draft Amey’s paragraph and collect teammates’ paragraphs for the combined section |
+| 15 AI declaration | Tool/use evidence in logs | Finalize declaration with each teammate’s actual tools, uses, human checks and limitations |
+
+Amey also reviews sections 1, 2, 4, 5 and 6, participates in the final edit/demo, and submits the individual peer evaluation. Only sections 2, 4 and 6 currently have dedicated portfolio drafts. Passenger integration and final screenshots remain open; this session did not fabricate them. All changes remain uncommitted and local for review; nothing was pushed or changed on GitHub.
+
+
+### P-20 Portfolio drafts (2026-12-03)
+
+Created sections 7, 10–12, 14 and 15 plus separate Amey contributions to 5 and 13 under docs/portfolio; linked them from the portfolio index. Read the nine-page final assignment brief from Downloads, relevant logs and existing drafts. The brief’s source requirements are distinguished from this session’s user request; its submission instructions did not authorize a push, upload or message.
+
+The drafts preserve the P-19 result (85 passed in 4.24s, Python 3.12.13, applicable pinned dependencies) as historical recorded evidence. No pytest run was performed for this documentation-only change. Passenger notification, rebooking and passenger-facing outage behavior remain pending verification. No full-workflow acceptance or request-performance claim was added.
+
+The 15-item backlog, sprint totals (230/300/320/280 h), staffing (840 developer + 290 tester h), labor ($113,000), overhead ($33,900), tool allowance ($480) and total ($147,380) agree. Section 12 explicitly flags the 43.3 h/week tester peak and treats subscription costs as assumptions rather than current prices. The January–March 2027 dates are a hypothetical planning baseline, separate from the actual course deadline.
+
+Checked local SkyConnect PDFs for annotation comments and local SkyConnect Word copies for comment parts; none were found. A connected email search for SkyConnect/ECE412/CSC431 feedback returned no messages. Actual LMS/returned instructor comments, original/revised artifact pairs and page references remain required; team self-review is labelled separately. No screenshot or instructor feedback was fabricated. Existing sections 2, 4 and 6 were left intact; the index warns the compilers about outdated implementation claims in 2 and 6.
+
+Remaining review items: authentic screenshots; actual feedback; personal reflection approval and teammate paragraphs; declaration confirmation; real deadline and planning/budget assumptions; pending integration/acceptance/performance evidence. Amey’s assigned sections now have drafts rather than only raw notes. All application code and prior local edits are preserved; no commit, push, remote modification or message was made.
+
+
+### P-21 Publication authorization and pre-push verification (2026-12-03)
+
+The user’s “push our work” supersedes the earlier local-only restriction. Refreshed origin: Nicholas’s database work has now landed on main through merge ce9675e, whose tree matches 449203b. Fast-forwarded only amey/identity-dispatch to include that merge before committing Amey’s implementation, tests, evidence and eight portfolio drafts. Fresh pinned-dependency run: 85 passed in 4.02s on Python 3.12.13; pip check and whitespace checks passed. The intended remote target is origin/amey/identity-dispatch. Earlier entries describe the historical local-only state; pending passenger verification and missing portfolio evidence remain unchanged.
+
+
+P-21 push outcome: `git push -u origin amey/identity-dispatch` was rejected with “Permission to lol-ye/skyconnect.git denied to ameymalhotra”. `gh auth status` confirmed the active account ameymalhotra; `gh repo view lol-ye/skyconnect --json viewerPermission,nameWithOwner` returned READ. No remote work branch was created or main modified. The local commit contains all reviewed work. The repository owner must grant ameymalhotra Write access (or the user must provide an already authorized account) before this push can succeed. No credentials or repository settings were changed.
+
+
+### P-22 Successful push retry (2026-12-03)
+
+Following the user’s “try again”, `git push -u origin amey/identity-dispatch` succeeded and published dd7f7f8 to lol-ye/skyconnect. The previous P-21 permission blocker is resolved. Publication includes identity/dispatch code, tests, evidence logs and portfolio drafts; remote main was not modified. No application code changed during retry, and tests were not rerun; the latest recorded result remains 85 passed in 4.02s. Passenger integration and portfolio evidence gaps remain unchanged.
+
+
+### P-23 Main integration (2026-12-03)
+
+The user explicitly requested “just merge it to main”. Remote main remained ce9675e after refresh. The full pinned-dependency suite passed 85 tests in 4.02s before integration. Updated local main with `git pull --ff-only origin main`, then `git merge --ff-only amey/identity-dispatch` included all published code, tests, evidence and portfolio drafts without conflicts. Main is the authorized publication target for this session; earlier branch-only statements describe historical sessions. Passenger notification, rebooking and passenger-facing outage verification, actual instructor feedback and authentic prompt screenshots remain outstanding.

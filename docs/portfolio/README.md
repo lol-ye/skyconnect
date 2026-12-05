@@ -8,18 +8,41 @@ The final report ("Final Portfolio PDF"). One file per section; Konner compiles 
 | 2 | SkyConnect problem | Konner | [`02-skyconnect-problem.md`](02-skyconnect-problem.md) | Draft |
 | 3 | Key requirements | Nicholas | — | — |
 | 4 | Final architecture / database design | Konner (architecture), Nicholas (ERD) | [`04-architecture.md`](04-architecture.md) | Architecture draft with editable database ERD in section 4.6 |
-| 5 | Working application | Konner compiles; each writes their slice | — | When the workflows work |
+| 5 | Working application | Konner compiles; each writes their slice | [`05-working-application-amey.md`](05-working-application-amey.md) | Amey contribution drafted; complete team workflow evidence still required |
 | 6 | Requirements traceability | Konner | [`06-traceability.md`](06-traceability.md) | Draft, current status |
-| 7 | AI development process | Amey | — | — |
+| 7 | AI development process | Amey | [`07-ai-development-process.md`](07-ai-development-process.md) | Draft: ten recorded prompts; four authentic screenshots still needed |
 | 8 | Testing | Nicholas | — | — |
 | 9 | AI problems found and corrected | Nicholas | — | — |
-| 10 | Product backlog | Amey | — | — |
-| 11 | Sprint plan / timeline | Amey | — | — |
-| 12 | Staffing and budget | Amey | — | — |
-| 13 | Feedback received and improvements | Nicholas | — | Waiting for instructor feedback |
-| 14 | Lessons learned | Amey | — | — |
-| 15 | AI-use declaration | Amey | — | — |
+| 10 | Product backlog | Amey | [`10-product-backlog.md`](10-product-backlog.md) | Draft: 15 items, 1,130 hours |
+| 11 | Sprint plan / timeline | Amey | [`11-sprint-plan-timeline.md`](11-sprint-plan-timeline.md) | Draft: four three-week sprints; dates are planning assumptions |
+| 12 | Staffing and budget | Amey | [`12-staffing-budget.md`](12-staffing-budget.md) | Draft: $147,380; basis and tool allowance need team confirmation |
+| 13 | Feedback received and improvements | Nicholas | [`13-feedback-amey.md`](13-feedback-amey.md) | Amey contribution drafted; actual instructor feedback and revised-artifact evidence needed |
+| 14 | Lessons learned | Amey | [`14-lessons-learned.md`](14-lessons-learned.md) | Amey paragraph drafted for personal review; teammate paragraphs needed |
+| 15 | AI-use declaration | Amey | [`15-ai-use-declaration.md`](15-ai-use-declaration.md) | Draft from logs; each teammate must confirm actual tools and use |
 
 Raw material for several sections is already in `docs/` (prompt log, AI issues, test results, portfolio notes) and in `PROJECT_PLAN.md`.
 
 The assignment asks for a concise report: summaries and key artifacts, not full copies of Assignments 1–3.
+
+
+## P-20 draft review and evidence still needed
+
+Drafts dated 2026-12-03 follow the final assignment brief, *ECE412-Final Group Assignment.pdf* (local source: `/Users/ameymalhotra/Downloads/ECE412-Final Group Assignment.pdf`, nine pages), the repo plan, prompt/AI-issue logs and the P-19 test evidence. Sections 5 and 13 are Amey’s contributions for the compiling owners; existing sections 2, 4 and 6 were preserved.
+
+The latest recorded full suite is **85 passed in 4.24s**, Python **3.12.13**, applicable pinned dependencies. Documentation drafting did not rerun pytest or change application code. Passenger notification, rebooking and passenger-facing outage behavior remain **pending verification**. The 85-test total does not prove the brief’s complete-workflow requirement or unmeasured performance requirements.
+
+Before final compilation:
+
+- Supply 3–5 genuine prompt-to-output screenshots; section 7 proposes four, including a recorded correction.
+- Recover instructor comments for Amey’s A1–A3 sections and pair them with revised editable artifacts and final page/figure references. The checked local PDFs/Word copies and email search did not supply that feedback.
+- Confirm the course deadline/demo date and the hypothetical January–March 2027 planning baseline; confirm the budget/tool allowance and peak tester availability.
+- Review Amey’s first-person reflection; collect Konner’s and Nicholas’s paragraphs; have each person verify their AI declaration entry.
+- Complete passenger integration and full-workflow acceptance evidence, measure required performance, and update the older traceability/status prose with the compiling owners. Section 2 currently describes intended workflows in present tense and section 6 predates the identity/dispatch work; neither should be submitted unchanged as current evidence.
+- Check final PDF figure readability and gather final editable diagrams; each person must complete the separate individual peer evaluation.
+
+No instructor attribution, screenshot, teammate endorsement, acceptance result or signature was fabricated. Drafts and all prior work remain local and uncommitted on amey/identity-dispatch.
+
+
+## P-21 publication update (2026-12-03)
+
+The user subsequently authorized pushing the work. Fresh pre-push verification passed **85 tests in 4.02s**, Python 3.12.13 with pinned dependencies; this supersedes the earlier runtime as the latest recorded run while preserving the original P-19 evidence. The publication target is amey/identity-dispatch. Nicholas’s database commits have now landed on remote main through ce9675e; earlier branch/local-only notes above describe the state at their original sessions. Draft review gaps and pending passenger verification still apply.

@@ -1,24 +1,72 @@
 """Dispatch owns the flight schedule and the simulated reservation provider."""
+from datetime import UTC, datetime, timedelta
+
 from flask import current_app
 
+from .. import events
 from ..db import get_db
 
 
-def list_alternatives(flight_id):
-    """Return available scheduled flights after the original scheduled departure."""
+def todays_flights():
+    start = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    end = start + timedelta(days=1)
     return get_db().execute(
-        """
-        SELECT candidate.id, candidate.flight_number, candidate.est_dep, candidate.seats_available
-        FROM flights AS original
-        JOIN flights AS candidate ON candidate.origin = original.origin
-                                AND candidate.destination = original.destination
-        WHERE original.id = ? AND candidate.id <> original.id
-          AND candidate.status = 'scheduled' AND candidate.seats_available > 0
-          AND datetime(candidate.sched_dep) > datetime(original.sched_dep)
-        ORDER BY datetime(candidate.est_dep), candidate.flight_number, candidate.id
-        """,
-        (flight_id,),
+        "SELECT id, flight_number, origin, destination, sched_dep, est_dep, status, version "
+        "FROM flights WHERE datetime(sched_dep) >= datetime(?) AND datetime(sched_dep) < datetime(?) "
+        "ORDER BY sched_dep, flight_number",
+        (start.isoformat(), end.isoformat()),
     ).fetchall()
+
+
+class DelayError(ValueError):
+    def __init__(self, message, status):
+        super().__init__(message)
+        self.status = status
+
+
+def record_delay(flight_id, minutes, reason, actor_user_id, version=None):
+    """Apply total delay from scheduled departure and publish it after commit."""
+    with events.transaction() as conn:
+        flight = conn.execute(
+            "SELECT flight_number, sched_dep, est_dep, status, version FROM flights WHERE id = ?",
+            (flight_id,),
+        ).fetchone()
+        if flight is None:
+            raise DelayError("Flight not found.", 404)
+
+        scheduled = datetime.fromisoformat(flight["sched_dep"]).astimezone(UTC)
+        if scheduled.date() < datetime.now(UTC).date():
+            raise DelayError("Delays cannot be recorded for past flight dates.", 400)
+        if flight["status"] == "cancelled":
+            raise DelayError("This flight is cancelled.", 409)
+        if version is not None and version != flight["version"]:
+            raise DelayError("This flight changed. Review its current status and try again.", 409)
+
+        try:
+            estimated = (scheduled + timedelta(minutes=minutes)).isoformat()
+        except OverflowError as error:
+            raise DelayError("Enter a delay that produces a valid departure date.", 400) from error
+        if flight["status"] == "delayed" and estimated == flight["est_dep"]:
+            return
+
+        conn.execute(
+            "UPDATE flights SET est_dep = ?, status = ?, version = version + 1 WHERE id = ?",
+            (estimated, "delayed", flight_id),
+        )
+        events.publish(
+            "FlightDelayed",
+            entity="flight",
+            entity_id=flight_id,
+            actor_user_id=actor_user_id,
+            old_value={"est_dep": flight["est_dep"], "status": flight["status"]},
+            new_value={
+                "flight_number": flight["flight_number"],
+                "est_dep": estimated,
+                "status": "delayed",
+                "delay_minutes": minutes,
+            },
+            reason=reason,
+        )
 
 
 def reservation_is_unavailable():
@@ -36,6 +84,23 @@ def reservation_rebook(booking_id, to_flight_id, request_id):
     if booking_id <= 0 or to_flight_id <= 0 or not request_id.strip():
         return "rejected"
     return "confirmed"
+
+
+def list_alternatives(flight_id):
+    """Return available scheduled flights after the original scheduled departure."""
+    return get_db().execute(
+        """
+        SELECT candidate.id, candidate.flight_number, candidate.est_dep, candidate.seats_available
+        FROM flights AS original
+        JOIN flights AS candidate ON candidate.origin = original.origin
+                                AND candidate.destination = original.destination
+        WHERE original.id = ? AND candidate.id <> original.id
+          AND candidate.status = 'scheduled' AND candidate.seats_available > 0
+          AND datetime(candidate.sched_dep) > datetime(original.sched_dep)
+        ORDER BY datetime(candidate.est_dep), candidate.flight_number, candidate.id
+        """,
+        (flight_id,),
+    ).fetchall()
 
 
 def transfer_seat(from_flight_id, to_flight_id):

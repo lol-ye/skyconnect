@@ -1,0 +1,7 @@
+# 14. Lessons learned
+
+*Draft by Amey Malhotra, 2026-12-03. Amey’s individual paragraph, based on [P-18/P-19 evidence](../portfolio_notes.md), [AI-12/AI-13](../ai_issues.md) and [recorded tests](../test_results.md). Amey should review the wording as a personal reflection before submission.*
+
+Working on identity, dispatch and the reservation simulator showed me that AI-generated code needs explicit contracts and evidence for each claim. A small change in Flask route registration altered the expected dispatcher redirect, so preserving the team’s URL contract mattered as much as implementing the new page. The continuation session also showed that a plausible AI status summary can be wrong: branch ancestry had to be checked directly before choosing Nicholas’s database base. Testing the SC101 delay through a real login and CSRF-protected request, reopening the database through a fresh app, and injecting an audit failure gave stronger evidence than checking the happy-path page alone. The final recorded suite passed 85 tests with Python 3.12.13 and pinned dependencies, but that result does not prove passenger notification, rebooking or passenger-facing outage behavior. Those checks still depend on Nicholas’s integration. I would continue using narrow prompts, preserve module ownership, and record corrections and test results during development so the report reflects what was actually demonstrated.
+
+*Compilation note: Konner and Nicholas still need to supply their own reviewed paragraphs. They have not been written in their voices here.*

@@ -12,3 +12,16 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); f
 button { font: inherit; padding: 4px 12px; cursor: pointer; }
 .dev-banner { background: #fff4d6; border-bottom: 1px solid #e6c35c; padding: 8px 24px; font-size: 0.875rem; }
 .dev-roles form { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+.login-panel { max-width: 420px; margin: 32px auto; padding: 24px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.login-panel h1 { margin-top: 0; }
+.login-panel form { display: grid; gap: 8px; }
+.login-panel input { font: inherit; padding: 8px; border: 1px solid var(--muted); border-radius: 4px; margin-bottom: 8px; }
+.login-panel button { justify-self: start; background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 4px; padding: 8px 16px; }
+.form-error { color: #9b2226; }
+.table-scroll { overflow-x: auto; }
+.at-risk { display: block; color: #8a4a08; }
+.delay-form { display: grid; gap: 4px; }
+.delay-form label { display: grid; grid-template-columns: 100px minmax(80px, 1fr); gap: 8px; }
+.delay-form input { min-width: 0; font: inherit; }
+.delay-form button { justify-self: start; }
+.reservation-panel { margin-top: 24px; }
