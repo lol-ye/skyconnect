@@ -38,7 +38,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 main {
@@ -315,7 +315,7 @@ input, select, textarea {
 .badge-success, .alert-success { --status: var(--success); --status-bg: var(--success-bg); }
 .badge-warning, .alert-warning { --status: var(--warning); --status-bg: var(--warning-bg); }
 .badge-danger, .alert-danger, .at-risk, .form-error { --status: var(--danger); --status-bg: var(--danger-bg); }
-.badge-info, .alert-info, .table-scroll[aria-label="Audit log"] tbody td:nth-child(2) {
+.badge-info, .alert-info {
   --status: var(--accent);
   --status-bg: var(--accent-soft);
 }
@@ -382,18 +382,10 @@ tbody tr:hover { background: var(--bg); }
 
 .cell-stack > * { margin-block: 0; }
 
-/* Audit event cells share the info badge styling. */
-.table-scroll[aria-label="Audit log"] table { border-collapse: separate; border-spacing: 0; }
-
-.table-scroll[aria-label="Audit log"] tbody td:nth-child(2) {
-  padding: var(--space-2);
-  border: var(--space-1) solid transparent;
-  border-radius: var(--radius);
-  background: var(--status-bg) padding-box;
-  color: var(--status);
-  font-size: 0.8125rem;
-  font-weight: 650;
-}
+/* Audit log: event types in the accent colour; times on one line. */
+.table-scroll[aria-label="Audit log"] tbody td:nth-child(1),
+.table-scroll[aria-label="Audit log"] tbody td:nth-child(2) { white-space: nowrap; }
+.table-scroll[aria-label="Audit log"] tbody td:nth-child(2) { color: var(--accent); font-weight: 650; }
 
 /* Flights */
 .flight-list {

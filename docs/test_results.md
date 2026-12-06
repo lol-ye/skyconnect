@@ -294,3 +294,14 @@ Browser check (built-in browser, throwaway database seeded with `demo_anchor()`)
 | Languages (REQ-PP-004) | Pat switched to Español: inbox heading and the stored notice ("Tu vuelo SC101 se ha retrasado 180 minutos.") translated. Switched to Kreyòl ayisyen on the alternatives page: same page returned, `<html lang="ht">`, header and table translated | Pass |
 
 Not covered in the browser: a failing or unknown re-check (it needs duty data the demo seed doesn't create; covered by pytest) and the outage message in each language (covered by pytest).
+
+## P-46 · UI refresh (three Codex agents)
+
+| Run | Agent's own run | After review / merge | Status |
+|---|---|---|---|
+| A · design system, top bar, login/error/audit | 201 passed | Included in the merged run | Pass |
+| B · dispatcher and crew pages | 201 passed | Included in the merged run | Pass |
+| C · passenger pages | 195 passed, 5 failed, 1 skipped: the card layout removed the `<th>`/`<td>` cells the passenger tests check (AI-20) | Table restored inside a card: 201 passed | Pass after fix |
+| All three merged, plus the AI-21 CSS fix | — | **201 passed in 87.25 s** | Pass |
+
+Visual check: `node scripts/take_screenshots.mjs` walked the whole demo (login, wrong password, invalid and valid delay, inbox, alternatives, confirmation, 403, 404, Spanish, outage, crew blocked, override without and with reason, compliant replacement, audit log) on a throwaway database before and after the change. Every step still worked, so no form or field was broken. The after screenshots showed mid-word line breaks in badges and the audit log (AI-21), which were fixed and retaken.

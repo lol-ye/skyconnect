@@ -6,6 +6,12 @@ Instructions for AI coding agents (Codex, Claude Code and others) working in thi
 
 Newest first. Delete a notice once the teammate it's addressed to has acted on it.
 
+**2026-12-06 · From Konner · To Nicholas and Amey: new look for every page (P-46).** Pull first. Only markup and CSS changed: no text, form field, route or test changed, and 201 tests pass.
+- **Everyone:** `app/static/style.css` is now a small design system. Use its classes (`.card`, `.page-header`, `.badge badge-success|warning|danger|info|neutral`, `.alert alert-…`, `.btn-secondary`, `.btn-danger`, `.form-grid`, `.inline-form`), listed in `docs/prompts/P-46-ui-contract.md`, instead of adding new styles. The top bar now has a plane logo, a role label and links for each role.
+- **Amey (dispatch):** `dispatch.html` uses cards and status badges. The auto-refresh ids and the script tag are unchanged.
+- **Nicholas (passenger):** the inbox notices are cards, and the confirmation and outage messages are coloured alert boxes. The alternatives page keeps its table, because your tests check its cells.
+- **Screenshots:** `docs/screenshots/ui-before/` and `ui-after/` hold all 21 demo screens. `node scripts/take_screenshots.mjs <folder>` retakes them on a throwaway database (needs Edge or Chrome and Node 22).
+
 **2026-12-06 · From Konner · To Nicholas and Amey: the three stretch items are on `main` (P-45).** Pull first. Built by Codex agents and reviewed by Claude; 201 tests pass.
 - **Nicholas (passenger):** passenger pages now come in English, Spanish, Portuguese and Haitian Creole. New route `POST /passenger/language` (passenger, CSRF, `lang` = en/es/pt/ht), now in the PROJECT_PLAN.md route table. New `app/passenger/i18n.py`; `RebookingError` now takes a message key; the passenger blueprint has its own 400/404/500/CSRF error pages; `base.html` shows the language switcher and translated header on passenger pages only. Translations are machine-generated: please have a native speaker check them, especially Haitian Creole.
 - **Amey (dispatch):** the dispatcher dashboard refreshes every 4 s via `app/static/dispatch-refresh.js` (no new route), pausing while the dispatcher types. `dispatch.html` gained `id="flights-region"`, `id="outage-region"` and a status line.
