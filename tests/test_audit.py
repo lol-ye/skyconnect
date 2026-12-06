@@ -170,3 +170,14 @@ def test_t6_audit_redirects_signed_out_user_to_login(client):
 
 def test_audit_rejects_post(scheduler):
     assert scheduler.post("/audit/").status_code == 405
+
+
+def test_audit_log_names_the_actor(seeded, scheduler):
+    with seeded.app_context(), events.transaction():
+        events.publish("OverrideApplied", entity="crew_assignment", entity_id=9,
+                       actor_user_id=9003, reason="named actor")
+        events.publish("OverrideApplied", entity="crew_assignment", entity_id=10,
+                       actor_user_id=4242, reason="unknown actor")
+    html = scheduler.get("/audit/").get_data(as_text=True)
+    assert 'Sam Sched <span class="muted">(9003)</span>' in html
+    assert re.search(r"<td>\s*4242\s*</td>", html)  # an id with no user still shows the id

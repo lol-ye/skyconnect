@@ -1,7 +1,7 @@
 from flask import render_template, request
 
 from ..events import EVENT_TYPES
-from ..identity.api import require_role
+from ..identity.api import display_names, require_role
 from . import bp
 from .api import DEFAULT_LIMIT, event_entities, filtered_events
 
@@ -53,4 +53,7 @@ def home():
     rows, matched_count = filtered_events(
         event_type=selected_type or None, entity=selected_entity or None, entity_id=entity_id
     )
-    return render_template("audit.html", events=rows, matched_count=matched_count, **context)
+    actor_names = display_names(row["actor_user_id"] for row in rows)
+    return render_template(
+        "audit.html", events=rows, matched_count=matched_count, actor_names=actor_names, **context
+    )

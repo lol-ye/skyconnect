@@ -142,7 +142,9 @@ def test_demo_plays_after_utc_midnight(blank_app, clock):
     client = blank_app.test_client()
 
     sign_in(client, "sam.sched@example.test")
-    assert b"SC205" in client.get("/crew/").data
+    crew_page = client.get("/crew/").get_data(as_text=True)
+    # Listed by the departure shown: delayed SC101 (03:00) after SC105 (02:00).
+    assert crew_page.index("SC105") < crew_page.index("SC101") < crew_page.index("SC205")
     with blank_app.app_context():
         flight = get_db().execute("SELECT sched_dep, sched_arr FROM flights WHERE id = 205").fetchone()
         start, end = map(datetime.fromisoformat, flight)

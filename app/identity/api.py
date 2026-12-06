@@ -4,6 +4,7 @@ Every route must use @require_role(...). The signed-in user's id and role come
 from the session only; never trust a user id sent in the request.
 """
 import functools
+import json
 import secrets
 from datetime import UTC, datetime, timedelta
 
@@ -11,6 +12,7 @@ from flask import abort, redirect, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .. import events
+from ..db import get_db
 
 ROLES = frozenset({"passenger", "dispatcher", "scheduler"})
 
@@ -53,6 +55,22 @@ def current_user_id():
 def current_role():
     role = session.get("role")
     return role if role in ROLES else None
+
+
+def display_names(user_ids):
+    """Read-only: {user id: display name} for the given ids. Unknown ids are left out.
+
+    Added by Konner (P-44) so the audit log can show who acted without reading
+    the users table itself.
+    """
+    ids = sorted({user_id for user_id in user_ids if isinstance(user_id, int)})
+    if not ids:
+        return {}
+    rows = get_db().execute(
+        "SELECT id, display_name FROM users WHERE id IN (SELECT value FROM json_each(?))",
+        (json.dumps(ids),),
+    ).fetchall()
+    return {row["id"]: row["display_name"] for row in rows}
 
 
 MAX_FAILURES = 5

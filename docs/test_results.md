@@ -260,3 +260,15 @@ Red check: with the dispatcher and crew pages switched back to `todays_flights()
 | T6 | Scheduler requests `/dispatch/`, `/passenger/` and Pat's alternatives | 403 for all three | Pass |
 
 Not covered in the browser: the T7 pending state (it needs duty history to be missing, which only the tests can arrange) and restart persistence (the launcher reseeds on start); both are covered by pytest. Display issues seen, not fixed: the notice says "reference 101" rather than SC101 (passenger, Nicholas); the crew home orders by scheduled time while showing the estimated time, so delayed SC101 (07:00) is listed above SC105 (06:00); the audit log shows actor IDs (9003) rather than names.
+
+## P-44 · Fixes for the P-43 display issues
+
+Konner's machine, Windows 11, pinned `.venv`.
+
+| Issue from P-43 | Fix | Test | Result |
+|---|---|---|---|
+| Notice said "reference 101" | `notify_passengers` uses the event's `flight_number`; the id is only a fallback | `test_sc101_delay_reaches_only_booked_passengers` now expects "Your flight SC101 has been delayed by 180 minutes." and no "reference"; `test_delay_fanout_and_rollback` checks the fallback | Pass |
+| Crew home listed delayed SC101 above SC105 | `upcoming_flights()` orders by estimated departure | `test_demo_plays_after_utc_midnight` checks SC105, then SC101, then SC205 after the delay | Pass |
+| Audit log showed actor ids only | New read-only `identity.api.display_names()`; the page shows "Sam Sched (9003)" and an unknown id as just the id | New `test_audit_log_names_the_actor` | Pass |
+
+Full suite: **168 passed in 76.01 s**. Not rechecked in the browser; the tests assert the same text and order seen in P-43.

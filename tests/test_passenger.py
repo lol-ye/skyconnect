@@ -20,7 +20,7 @@ def test_sc101_delay_reaches_only_booked_passengers(app, client, login_as):
             conn.execute("INSERT INTO bookings (user_id, flight_id) VALUES (?, ?)", (9001, 101))
             events.publish(
                 "FlightDelayed", entity="flight", entity_id=101, actor_user_id=9002,
-                new_value={"delay_minutes": 180},
+                new_value={"flight_number": "SC101", "delay_minutes": 180},
             )
             assert conn.execute("SELECT count(*) FROM notifications").fetchone()[0] == 0
 
@@ -32,7 +32,8 @@ def test_sc101_delay_reaches_only_booked_passengers(app, client, login_as):
     for path in ["/passenger/", "/passenger/inbox"]:
         response = client.get(path)
         assert response.status_code == 200
-        assert b"reference 101" in response.data and b"180 minutes" in response.data
+        assert b"Your flight SC101 has been delayed by 180 minutes." in response.data
+        assert b"reference" not in response.data
     login_as("passenger", 9004)
     response = client.get("/passenger/inbox?user_id=9001")
     assert b"You have no flight notifications." in response.data
@@ -52,6 +53,9 @@ def test_delay_fanout_and_rollback(app):
             events.publish("FlightDelayed", entity="flight", entity_id=101)
         rows = db.execute("SELECT user_id FROM notifications ORDER BY user_id").fetchall()
         assert [row[0] for row in rows] == [9001, 9004]
+        # Without a flight number in the event, the notice falls back to the id.
+        assert db.execute("SELECT message FROM notifications LIMIT 1").fetchone()[0] == (
+            "Your flight (reference 101) has been delayed.")
         with events.transaction():
             db.execute("UPDATE bookings SET status = ? WHERE user_id = ?", ("cancelled", 9004))
             events.publish("FlightDelayed", entity="flight", entity_id=101)

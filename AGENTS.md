@@ -6,6 +6,10 @@ Instructions for AI coding agents (Codex, Claude Code and others) working in thi
 
 Newest first. Delete a notice once the teammate it's addressed to has acted on it.
 
+**2026-12-06 · From Konner · To Nicholas and Amey: small fixes from a browser test (P-43, P-44).** Pull first.
+- **Nicholas (passenger):** delay notices now say "Your flight SC101 has been delayed by 180 minutes." instead of "reference 101", using `flight_number` from the FlightDelayed event (the id is only a fallback). `app/passenger/notifications.py` and `tests/test_passenger.py` changed.
+- **Amey (identity, dispatch):** `app/identity/api.py` gains read-only `display_names(user_ids)` ({id: display name}) so the audit log can show who acted without reading `users`. `upcoming_flights()` now orders by estimated departure. Please include `display_names()` when you list the module interfaces.
+
 **2026-12-05 · From Konner · To Nicholas and Amey: PR #4 is merged, with fixes (P-42).** Pull first.
 - **IDs renumbered:** PR #4's P-31 and AI-14 were already used on `main`, so they are now **P-41** and **AI-17** (prompt file `docs/prompts/P-41-departure-eligibility.md`). The branch's original commit message still says P-31.
 - **Demo timing (Nicholas, your seed):** with departed flights hidden, SC105 (seeded at 14:00 UTC) vanished from Pat's alternatives after 9 am Eastern, so demo step 3 broke; the tests hid it by fixing the clock (AI-18). `seed_data()` now also takes `anchor=`, and the new `demo_anchor()` puts SC101 1 to 2 hours after the current time, with every flight and crew duty shifted by the same amount (Part 117 results unchanged). `reset-db` and `ensure-demo-data` seed that way; tests keep the fixed midnight layout.

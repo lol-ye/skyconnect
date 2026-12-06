@@ -10,9 +10,12 @@ def notify_passengers(event):
 
     details = event.new_value if isinstance(event.new_value, dict) else {}
     minutes = details.get("delay_minutes")
-    message = f"Your flight (reference {event.entity_id}) has been delayed."
+    # Name the flight by its number (FlightDelayed carries it); fall back to the id.
+    number = details.get("flight_number")
+    flight = number if isinstance(number, str) and number else f"(reference {event.entity_id})"
+    message = f"Your flight {flight} has been delayed."
     if type(minutes) is int and minutes > 0:
-        message = f"Your flight (reference {event.entity_id}) has been delayed by {minutes} minutes."
+        message = f"Your flight {flight} has been delayed by {minutes} minutes."
 
     with events.transaction() as conn:
         passengers = conn.execute(
