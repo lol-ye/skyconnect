@@ -1,36 +1,44 @@
 {% extends "base.html" %}
 {% block title %}{{ passenger_t('alternatives') }}{% endblock %}
 {% block content %}
-  <h1>{{ passenger_t('alternatives_for', booking_id=booking_id) }}</h1>
+  <header class="page-header">
+    <h1>{{ passenger_t('alternatives_for', booking_id=booking_id) }}</h1>
+  </header>
   {% if flights %}
-    <table>
-      <thead>
-        <tr>
-          <th>{{ passenger_t('flight') }}</th><th>{{ passenger_t('departure') }}</th>
-          <th>{{ passenger_t('available_seats') }}</th><th>{{ passenger_t('action') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for flight in flights %}
-          <tr>
-            <td>{{ flight.flight_number }}</td>
-            <td><time datetime="{{ flight.est_dep }}">{{ flight.est_dep[:10] }} {{ flight.est_dep[11:16] }}</time></td>
-            <td>{{ flight.seats_available }}</td>
-            <td>
-              <form method="post" action="{{ url_for('passenger.rebook', booking_id=booking_id) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <input type="hidden" name="request_id" value="{{ request_id }}">
-                <input type="hidden" name="version" value="{{ version }}">
-                <input type="hidden" name="to_flight_id" value="{{ flight.id }}">
-                <button type="submit">{{ passenger_t('rebook') }}</button>
-              </form>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ passenger_t('flight') }}</th><th>{{ passenger_t('departure') }}</th>
+              <th>{{ passenger_t('available_seats') }}</th><th>{{ passenger_t('action') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for flight in flights %}
+              <tr>
+                <td>{{ flight.flight_number }}</td>
+                <td><time datetime="{{ flight.est_dep }}">{{ flight.est_dep[:10] }} {{ flight.est_dep[11:16] }}</time></td>
+                <td>{{ flight.seats_available }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('passenger.rebook', booking_id=booking_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="request_id" value="{{ request_id }}">
+                    <input type="hidden" name="version" value="{{ version }}">
+                    <input type="hidden" name="to_flight_id" value="{{ flight.id }}">
+                    <button type="submit">{{ passenger_t('rebook') }}</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
   {% else %}
-    <p>{{ passenger_t('no_alternatives') }}</p>
+    <div class="card muted">
+      <p>{{ passenger_t('no_alternatives') }}</p>
+    </div>
   {% endif %}
-  <p><a href="{{ url_for('passenger.home') }}">{{ passenger_t('back_to_inbox') }}</a></p>
+  <p class="back-links"><a href="{{ url_for('passenger.home') }}">{{ passenger_t('back_to_inbox') }}</a></p>
 {% endblock %}

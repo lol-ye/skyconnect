@@ -1,20 +1,28 @@
 {% extends "base.html" %}
 {% block title %}{{ passenger_t('inbox') }}{% endblock %}
 {% block content %}
-  <h1>{{ passenger_t('inbox') }}</h1>
+  <header class="page-header">
+    <h1>{{ passenger_t('inbox') }}</h1>
+  </header>
   {% if notices %}
-    <ul>
+    <div class="stack">
       {% for notice in notices %}
-        <li>
+        <article class="card stack">
           <p>{{ passenger_notice(notice.message) }}</p>
-          <time datetime="{{ notice.created_at }}">{{ notice.created_at[:10] }} {{ notice.created_at[11:16] }} UTC</time>
-          {% for booking_id in notice.booking_ids %}
-            <p><a href="{{ url_for('passenger.alternatives', booking_id=booking_id) }}">{{ passenger_t('view_alternatives', booking_id=booking_id) }}</a></p>
-          {% endfor %}
-        </li>
+          <time class="muted small" datetime="{{ notice.created_at }}">{{ notice.created_at[:10] }} {{ notice.created_at[11:16] }} UTC</time>
+          {% if notice.booking_ids %}
+            <div class="actions">
+              {% for booking_id in notice.booking_ids %}
+                <a class="btn" href="{{ url_for('passenger.alternatives', booking_id=booking_id) }}">{{ passenger_t('view_alternatives', booking_id=booking_id) }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </article>
       {% endfor %}
-    </ul>
+    </div>
   {% else %}
-    <p>{{ passenger_t('no_notices') }}</p>
+    <div class="card muted">
+      <p>{{ passenger_t('no_notices') }}</p>
+    </div>
   {% endif %}
 {% endblock %}
