@@ -244,3 +244,19 @@ Demo timing: with departed alternatives hidden (P-41), the seed's fixed 14:00 UT
 | `test_demo_plays_after_utc_midnight` | Dispatcher page lists SC101, SC105 and SC205; after a 180-minute delay Pat's alternatives show SC105; the crew page lists SC205; Jordan still fails rule 2 and Casey passes | Pass |
 
 Red check: with the dispatcher and crew pages switched back to `todays_flights()` (a pytest plugin, no code edit), `test_demo_plays_after_utc_midnight` **failed**. Full suite after the change: **167 passed in 48.91 s**.
+
+## P-43 · Browser walkthrough of the demo
+
+2026-12-06 about 02:55 UTC, Konner's machine, the Claude desktop app's built-in browser. The app ran from `main` at `897d335` on a throwaway SQLite file (not `instance/skyconnect.sqlite`), seeded with `demo_anchor()`. SC101 was at 04:00 UTC, SC105 at 06:00 and SC205 at 08:00, all ahead of the current time.
+
+| Step | What was done | Actual result | Status |
+|---|---|---|---|
+| Demo 2, T3 | Dana signed in and recorded a 180-minute delay on SC101 | Dashboard heading "Today's and upcoming flights"; SC101 estimated 07:00, Delayed, At risk | Pass |
+| Demo 3, T3 | Pat signed in, opened the alternatives and rebooked | Inbox showed the 180-minute notice; SC105 offered with 40 seats; "Booking 1 was rebooked onto SC105." | Pass |
+| Demo 6, T9 | Sam assigned Jordan to SC205 | 409 "Not approved", rule 2, 8 h 00 min rest; Casey suggested | Pass |
+| T10 | Override of Jordan with reason "Crew shortage" | 409 "Override blocked ... A reason can't override a legal limit" | Pass |
+| Demo 6, T10 | Replace with the suggested Casey | Casey approved; check Pass | Pass |
+| Audit | Audit log as Sam | 7 events in order: FlightDelayed, 2 PassengerNotified, RebookingConfirmed, ComplianceViolationDetected, OverrideBlocked, OverrideApplied, with actor, reason and outcome | Pass |
+| T6 | Scheduler requests `/dispatch/`, `/passenger/` and Pat's alternatives | 403 for all three | Pass |
+
+Not covered in the browser: the T7 pending state (it needs duty history to be missing, which only the tests can arrange) and restart persistence (the launcher reseeds on start); both are covered by pytest. Display issues seen, not fixed: the notice says "reference 101" rather than SC101 (passenger, Nicholas); the crew home orders by scheduled time while showing the estimated time, so delayed SC101 (07:00) is listed above SC105 (06:00); the audit log shows actor IDs (9003) rather than names.
