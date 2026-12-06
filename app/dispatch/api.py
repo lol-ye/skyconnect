@@ -18,6 +18,25 @@ def todays_flights():
     ).fetchall()
 
 
+def upcoming_flights(now=None):
+    """Today's UTC flights plus any flight departing in the next 24 hours.
+
+    The pages use this so a demo seeded late in the UTC day (whose flights run
+    past midnight) still lists every flight. A delayed flight counts by its
+    estimated departure. All comparisons are in UTC.
+    """
+    now = (now or datetime.now(UTC)).astimezone(UTC)
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    return get_db().execute(
+        "SELECT id, flight_number, origin, destination, sched_dep, est_dep, status, version "
+        "FROM flights WHERE (julianday(sched_dep) >= julianday(?) AND julianday(sched_dep) < julianday(?)) "
+        "OR (julianday(est_dep) >= julianday(?) AND julianday(est_dep) < julianday(?)) "
+        "ORDER BY julianday(sched_dep), flight_number",
+        (start.isoformat(), (start + timedelta(days=1)).isoformat(),
+         now.isoformat(), (now + timedelta(days=1)).isoformat()),
+    ).fetchall()
+
+
 class DelayError(ValueError):
     def __init__(self, message, status):
         super().__init__(message)

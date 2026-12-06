@@ -30,6 +30,8 @@ Add each teammate's tools as they start using them.
 - **2026-11-21:** required code reviews dropped. Anyone can commit and push to `main` as long as every test passes, because teammates weren't available to review and reviews were blocking progress. Scaffold and Part 117 code merged to `main` without review.
 - **2026-11-21:** stack recommendation is Python 3.12, Flask, SQLite and pytest. To confirm at kickoff.
 
+- **2026-12-05 (P-42): the demo is seeded relative to the current time.** PR #4 rightly hides departed flights, but a schedule fixed at 12:00-16:00 UTC then breaks the rebooking step after 9 am Eastern. Seeding SC101 1 to 2 hours ahead (with every duty shifted equally) keeps the demo playable at any hour; pages now list today's flights plus the next 24 hours so a late-day seed that crosses UTC midnight still shows. Tests keep a fixed layout and clock.
+
 ## Lessons learned (section 14)
 
 - Asking two different AI models for the same plan and comparing them caught mistakes neither caught alone: each found Part 1 issues the other missed.

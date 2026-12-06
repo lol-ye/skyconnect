@@ -20,7 +20,7 @@ Needs Python 3.12 or newer. From the project folder in PowerShell:
 
 `-DevLogin` is a temporary development shortcut. Use `/login` to test real credentials. Without it, `/dev/login` doesn't exist (404). While it's on, every page shows a yellow warning banner. Never use it for the demo.
 
-**Demo data is always dated today.** The pages list only today's flights (UTC). Each time `run.ps1` or `run.sh` starts, it checks for flights today; if there are none (the UTC date changed, which is 7 pm Eastern in winter, or there is no database yet) it reseeds automatically. If today's data exists it is kept, so restarting during a demo keeps your changes. To run the check by hand: `flask --app app ensure-demo-data`. If the app stays running past midnight UTC, restart it.
+**Demo data is timed from when you start it.** Seeding puts SC101 1 to 2 hours after the current time and SC105 (Pat's rebooking choice) 2 hours after that; the crew duties move with them, so the Part 117 results stay the same. Pages list today's flights plus anything departing in the next 24 hours (UTC). Flights that have already departed are never offered for rebooking, so an old schedule can leave Pat nothing to choose. Each time `run.ps1` or `run.sh` starts, it reseeds unless a demo is in progress (its flights are still listed and something has been done, such as a delay or an assignment); a demo in progress is kept, so restarting keeps your changes. To run the check by hand: `flask --app app ensure-demo-data`. Before the real demo, start with `-Reset` / `--reset` so the timing is fresh.
 
 Then open http://127.0.0.1:5000. Press Ctrl+C to stop. If PowerShell blocks the script, run `powershell -ExecutionPolicy Bypass -File .\run.ps1`.
 
@@ -66,7 +66,7 @@ flask --app app run        # http://127.0.0.1:5000
 
 The reset seeds the current UTC day. Pat Rivera (`pat.rivera@example.test`) holds booking 1 on SC101. SC105 serves the same route two hours later. The dispatcher and scheduler accounts are `dana.ops@example.test` and `sam.sched@example.test`. All seeded accounts use the local demo password `SkyConnect-demo`; the database stores salted Werkzeug hashes.
 
-Sign in as the dispatcher to view today's UTC flights, record a delay, or simulate a reservation outage. On SC101, enter 180 minutes and a reason to see the estimated departure and at-risk status update. The delay appears in the audit log.
+Sign in as the dispatcher to view today's and upcoming flights (UTC), record a delay, or simulate a reservation outage. On SC101, enter 180 minutes and a reason to see the estimated departure and at-risk status update. The delay appears in the audit log.
 
 Optional: set `SKYCONNECT_SECRET_KEY` to any long random string so sessions survive a restart. Without it, the app uses a random key and logs a warning. Never commit a real key.
 

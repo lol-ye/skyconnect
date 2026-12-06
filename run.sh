@@ -79,8 +79,8 @@ if [ "$new_hash" != "$old_hash" ]; then
     printf '%s\n' "$new_hash" > "$hash_file"
 fi
 
-# 3. Database: --reset always reseeds. Otherwise reseed only if there are no flights
-#    today (UTC), so the demo is never empty and a restart during the day keeps its data.
+# 3. Database: --reset always reseeds. Otherwise reseed unless a demo is in progress
+#    (flights still listed and something already done). Seeding puts SC101 1-2 h from now.
 if [ "$reset" -eq 1 ]; then
     if ! "$venv_python" -m flask --app app reset-db; then
         echo "Resetting the database failed. See the messages above." >&2
