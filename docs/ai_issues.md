@@ -22,6 +22,8 @@ Record only real problems, when they happen. Part 7 needs at least three, with t
 
 | AI-13 | 2026-12-03 | Amey’s continuation session | Codex (GPT-6) | I initially said Nicholas’s database commits had landed on main after reading a log of all branches. | The work branch could have lacked the schema and seed required by the transferred implementation. | Checked main, origin/main, origin/nick-database-passenger and commit ancestry individually; corrected the user update and fast-forwarded only the local work branch to 449203b before testing. | main and origin/main remain 19d1794; amey/identity-dispatch includes 21ed23c and 449203b. All 85 tests pass. |
 
+| AI-14 | 2026-12-05 | Amey, reviewing Nicholas’s passenger workflow (PR #3) | Codex (GPT-6) | The generated alternatives lookup compared scheduled departures but omitted the current time. Amey could select and rebook onto a departed SC105. | Both the alternatives page and the booking transaction accepted an expired option. | Reproduced the failure at fixed UTC instants and required the estimated departure to be strictly in the future in the shared lookup. | See the P-31 red/green results in [the test log](test_results.md#p-31-departure-eligibility). |
+
 ## Known simplifications (not mistakes, but say so in the portfolio)
 
 - The Part 117 check uses three simplified rules. The real flight-duty limit is 9 to 14 hours, set by Table B; the prototype uses a flat 13 hours. Label it "simplified" in the app and the portfolio.

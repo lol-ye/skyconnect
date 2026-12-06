@@ -1,7 +1,7 @@
 """Run T8 from the repo root with python -m scripts.t8_performance."""
 import logging
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from http.client import HTTPConnection
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -17,7 +17,9 @@ from app.seed import seed_data
 
 def measure_notices(app):
     with app.app_context():
-        init_db(seed_data)
+        # Keep SC105 actionable even when the benchmark runs after 14:00 UTC.
+        tomorrow = datetime.now(UTC).date() + timedelta(days=1)
+        init_db(lambda db: seed_data(db, schedule_day=tomorrow))
         db = get_db()
         flight = db.execute(
             "SELECT id, sched_dep FROM flights WHERE flight_number = ?", ("SC101",)

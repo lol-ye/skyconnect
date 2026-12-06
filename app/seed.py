@@ -1,5 +1,5 @@
 """Reset the local database and load the synthetic demo. OWNER: Nicholas."""
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 
 import click
 from flask.cli import with_appcontext
@@ -8,9 +8,9 @@ from werkzeug.security import generate_password_hash
 from .db import init_db
 
 
-def seed_data(conn):
-    """Build the demo on the reset day's UTC schedule."""
-    midnight = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+def seed_data(conn, *, schedule_day=None):
+    """Build the demo schedule for a UTC date, defaulting to the day of reset."""
+    midnight = datetime.combine(schedule_day or datetime.now(UTC).date(), time.min, tzinfo=UTC)
 
     def at(hour):
         return (midnight + timedelta(hours=hour)).isoformat()

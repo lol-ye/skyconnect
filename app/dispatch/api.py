@@ -87,7 +87,7 @@ def reservation_rebook(booking_id, to_flight_id, request_id):
 
 
 def list_alternatives(flight_id):
-    """Return available scheduled flights after the original scheduled departure."""
+    """Return later scheduled flights with seats whose estimated departure is still ahead."""
     return get_db().execute(
         """
         SELECT candidate.id, candidate.flight_number, candidate.est_dep, candidate.seats_available
@@ -97,9 +97,10 @@ def list_alternatives(flight_id):
         WHERE original.id = ? AND candidate.id <> original.id
           AND candidate.status = 'scheduled' AND candidate.seats_available > 0
           AND datetime(candidate.sched_dep) > datetime(original.sched_dep)
+          AND julianday(candidate.est_dep) > julianday(?)
         ORDER BY datetime(candidate.est_dep), candidate.flight_number, candidate.id
         """,
-        (flight_id,),
+        (flight_id, datetime.now(UTC).isoformat()),
     ).fetchall()
 
 

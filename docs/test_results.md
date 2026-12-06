@@ -148,3 +148,14 @@ Nicholas combined passenger commit `b31390f` with team main `fd8cbd3` in an isol
 The assignment write uses the T5 transaction fixture because the scheduler route is still a placeholder. The earlier assignment failure/retry, seat rollback, full-flight rejection and duplicate request tests also ran in the combined suite. To repeat, run `python -m pytest -q tests/test_passenger_handoff.py` and `python -m pytest -q` in the project environment.
 
 Full-suite runs on December 5: 101 passed in 37.16 s during integration. After simplifying the test’s subprocess launcher, the committed test revision `0bf9d9e` passed all 101 in 15.88 s. Both used Python 3.12 and the project virtual environment.
+
+## P-31 departure eligibility
+
+2026-12-05, Nicholas (Codex), PR #3. Amey found that Pat could select and rebook onto SC105 after its estimated departure. The fixed-clock tests exercise the alternatives page and submit Pat’s signed form.
+
+| Run | Command | Actual result |
+|---|---|---|
+| Before fix, application at `34051fc` | `python -m pytest -q tests/test_passenger.py -k estimated_departure` | 3 failed, 1 passed, 15 deselected in 22.25 s. Yesterday’s flight and a flight departing exactly at the fixed UTC time both appeared. A form opened at 13:00 and submitted at 14:01 for a 14:00 departure returned 200. |
+| After fix | Same focused command | 4 passed, 15 deselected in 1.74 s. The past and equality cases were excluded. A scheduled-status flight whose scheduled time had passed remained visible with a future estimate. The stale form returned 409 with the availability message. Pat’s booking remained confirmed on SC101 at version 1 and available seats stayed at 38/40. |
+| Full regression | `python -m pytest -q` | 105 passed in 17.44 s. |
+| T8 after fixture update | `python -m scripts.t8_performance` | The disposable schedule used the following UTC day so SC105 stayed eligible throughout the benchmark. Both notices were visible within 1.328 ms. All 200 sequential requests succeeded within 3 s, p95 1.414 ms and slowest 14.251 ms. |
