@@ -40,6 +40,7 @@ Record every significant prompt as it happens. Copy the prompt exactly. Commit m
 | P-28 | 2026-12-05 | Nicholas Badilla | Codex (GPT-6) | Restart where you left off last night | Resume verification on the passenger branch | Confirmed the pushed rebooking revision and reran pytest and T8. T8 evidence remains local for review. |
 | P-29 | 2026-12-05 | Nicholas Badilla | Codex (GPT-6) | [Exact prompt](prompts/P-29-t8-portfolio.md) | Publish T8 evidence and draft portfolio section 8 locally | Verified the seed, recipient rule and separate timing records. Pre-push pytest passed all 89 tests. |
 | P-30 | 2026-12-05 | Nicholas Badilla | Codex (GPT-6) | [Exact prompt](prompts/P-30-nicholas-handoff.md) | Complete transaction and passenger acceptance evidence, portfolio drafts and reviews | Combined dispatcher and passenger code, exercised Chrome and a fresh-process restart, and prepared the team review branch. |
+| P-31 | 2026-12-05 | Konner Bowles | Claude Code (Opus 5.5) | check for any prs / run the tests and accept the pr if no errors appear. If there are any errors, note them then make the fixes and test until good | Verify and merge Nicholas's passenger PR #3 | Found one open PR (#3). On Windows, ran the suite on the PR branch (101 passed) and on a local merge of the branch into main (101 passed), then merged #3 into main and reran (101 passed). No test fixes needed. Noted a duplicate P-18 ID in this log (Amey's identity row and Nicholas's passenger-inbox row), left for the owners to renumber. |
 
 ## Prompts to consider for the portfolio
 

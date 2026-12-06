@@ -148,3 +148,7 @@ Nicholas combined passenger commit `b31390f` with team main `fd8cbd3` in an isol
 The assignment write uses the T5 transaction fixture because the scheduler route is still a placeholder. The earlier assignment failure/retry, seat rollback, full-flight rejection and duplicate request tests also ran in the combined suite. To repeat, run `python -m pytest -q tests/test_passenger_handoff.py` and `python -m pytest -q` in the project environment.
 
 Full-suite runs on December 5: 101 passed in 37.16 s during integration. After simplifying the test’s subprocess launcher, the committed test revision `0bf9d9e` passed all 101 in 15.88 s. Both used Python 3.12 and the project virtual environment.
+
+## P-31 PR #3 merge check (Windows) · 2026-12-05
+
+Konner ran `python -m pytest -q` in the pinned `.venv` on Windows 11 three times: on the PR branch `nick-passenger-inbox` at `34051fc` (**101 passed in 23.97 s**), on a local merge of that branch into main `fd8cbd3` (**101 passed in 25.26 s**), and on main after merging PR #3 as `c0b0865` (**101 passed in 23.41 s**). There were no failures, so no fixes were needed.
