@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-  <h1>{{ title }}</h1>
-  <p>{{ message }}</p>
-  <p><a href="{{ url_for('index') }}">Go to your home page</a></p>
+  <section class="login-panel card stack">
+    <div class="page-header">
+      {% if code is defined and code is not none %}<p class="small muted">{{ code }}</p>{% endif %}
+      <h1>{{ title }}</h1>
+    </div>
+    <p>{{ message }}</p>
+    <div class="actions"><a class="btn" href="{{ url_for('index') }}">Go to your home page</a></div>
+  </section>
 {% endblock %}

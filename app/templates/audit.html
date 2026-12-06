@@ -1,57 +1,84 @@
 {% extends "base.html" %}
 {% block title %}Audit log{% endblock %}
 {% block content %}
-  <h1>Audit log</h1>
-  <p class="muted">Recorded events, newest first. Rows are never changed or deleted.</p>
-  <form method="get" action="{{ url_for('audit.home') }}">
-    <label for="audit-type">Event type</label>
-    <select id="audit-type" name="type">
-      <option value="">All event types</option>
-      {% for event_type in event_types %}
-      <option value="{{ event_type }}"{% if event_type == selected_type %} selected{% endif %}>{{ event_type }}</option>
-      {% endfor %}
-    </select>
-    <label for="audit-entity">Entity</label>
-    <select id="audit-entity" name="entity">
-      <option value="">All entities</option>
-      {% for entity in entity_names %}
-      <option value="{{ entity }}"{% if entity == selected_entity %} selected{% endif %}>{{ entity }}</option>
-      {% endfor %}
-    </select>
-    <label for="audit-entity-id">Entity ID</label>
-    <input id="audit-entity-id" type="number" name="entity_id" min="1" step="1" value="{{ selected_entity_id }}">
-    <button type="submit">Filter</button>
-    <a href="{{ url_for('audit.home') }}">Clear filters</a>
-  </form>
-  {% if error %}
-  <p class="form-error" role="alert">{{ error }}</p>
-  {% else %}
-  <p>{{ matched_count }} {{ 'event' if matched_count == 1 else 'events' }} matched.</p>
-  {% if matched_count > limit %}
-  <p>Showing only the newest {{ limit }} matching events.</p>
-  {% endif %}
-  {% if events %}
-  <table>
-    <thead>
-      <tr><th>Time (UTC)</th><th>Event</th><th>Entity</th><th>Actor</th><th>Reason</th><th>Outcome</th></tr>
-    </thead>
-    <tbody>
-      {% for e in events %}
-      <tr>
-        <td>{{ e['occurred_at'] }}</td>
-        <td>{{ e['type'] }}</td>
-        <td>{{ e['entity'] }} {{ e['entity_id'] if e['entity_id'] is not none }}</td>
-        <td>
-          {%- if e['actor_user_id'] is none %}—
-          {%- elif e['actor_user_id'] in actor_names %}{{ actor_names[e['actor_user_id']] }} <span class="muted">({{ e['actor_user_id'] }})</span>
-          {%- else %}{{ e['actor_user_id'] }}{% endif -%}
-        </td>
-        <td>{{ e['reason'] or '—' }}</td>
-        <td>{{ e['outcome'] or '—' }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% endif %}
-  {% endif %}
+  <header class="page-header">
+    <h1>Audit log</h1>
+    <p class="subtitle">Recorded events, newest first. Rows are never changed or deleted.</p>
+  </header>
+  <div class="stack">
+    <div class="card inline-form">
+      <form method="get" action="{{ url_for('audit.home') }}">
+        <label for="audit-type">Event type
+          <select id="audit-type" name="type">
+            <option value="">All event types</option>
+            {% for event_type in event_types %}
+            <option value="{{ event_type }}"{% if event_type == selected_type %} selected{% endif %}>{{ event_type }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label for="audit-entity">Entity
+          <select id="audit-entity" name="entity">
+            <option value="">All entities</option>
+            {% for entity in entity_names %}
+            <option value="{{ entity }}"{% if entity == selected_entity %} selected{% endif %}>{{ entity }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label for="audit-entity-id">Entity ID
+          <input id="audit-entity-id" type="number" name="entity_id" min="1" step="1" value="{{ selected_entity_id }}">
+        </label>
+        <div class="actions">
+          <button type="submit">Filter</button>
+          <a href="{{ url_for('audit.home') }}">Clear filters</a>
+        </div>
+      </form>
+    </div>
+    {% if error %}
+    <p class="form-error" role="alert">{{ error }}</p>
+    {% else %}
+    <section class="card stack">
+      <p>{{ matched_count }} {{ 'event' if matched_count == 1 else 'events' }} matched.</p>
+      {% if matched_count > limit %}
+      <p>Showing only the newest {{ limit }} matching events.</p>
+      {% endif %}
+      {% if events %}
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Audit log">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Time (UTC)</th><th scope="col">Event</th><th scope="col">Entity</th>
+              <th scope="col">Actor</th><th scope="col">Reason</th><th scope="col">Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in events %}
+            <tr>
+              <td>{{ e['occurred_at'] }}</td>
+              <td>{{ e['type'] }}</td>
+              <td>{{ e['entity'] }} {{ e['entity_id'] if e['entity_id'] is not none }}</td>
+              <td>
+                {%- if e['actor_user_id'] is none %}—
+                {%- elif e['actor_user_id'] in actor_names %}{{ actor_names[e['actor_user_id']] }} <span class="muted">({{ e['actor_user_id'] }})</span>
+                {%- else %}{{ e['actor_user_id'] }}{% endif -%}
+              </td>
+              <td>{{ e['reason'] or '—' }}</td>
+              <td>
+                {% set outcome = e['outcome'] or '—' %}
+                {% if outcome.lower().startswith('blocked') %}
+                  <span class="badge badge-danger">{{ outcome }}</span>
+                {% elif outcome.lower().startswith('approved') %}
+                  <span class="badge badge-success">{{ outcome }}</span>
+                {% else %}
+                  {{ outcome }}
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
 {% endblock %}
