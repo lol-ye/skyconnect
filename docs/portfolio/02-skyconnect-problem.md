@@ -1,6 +1,6 @@
 # 2. The SkyConnect problem
 
-*Draft by Konner, 2026-11-21. Sources: Assignment 1 project charter; Assignment 3 executive summary.*
+*By Konner, drafted 2026-11-21 and updated 2026-12-06. Sources: Assignment 1 project charter; Assignment 3 executive summary.*
 
 SkyConnect Airlines runs its flight operations across separate flight, crew, gate and baggage systems, held together by spreadsheets and phone calls. Nothing gives one shared, current picture of the operation, so problems are found late and fixed by hand. The Assignment 1 charter records the results:
 
@@ -32,9 +32,11 @@ The full system is budgeted at **$3.8 million** over three phases: a Miami pilot
 
 ## What this prototype demonstrates
 
-The prototype does not build the whole system. It proves the two workflows at the centre of the problem, using synthetic data:
+The prototype does not build the whole system. It builds the two workflows at the centre of the problem, both working end to end on synthetic data:
 
-- **Crew conflict:** a pilot assignment is checked against simplified FAA Part 117 rules before approval. A conflict alerts the scheduler, and any override needs a reason, is checked again, and is recorded in an audit log. This targets the coverage gaps and rest violations.
-- **Passenger disruption:** a delay recorded by a dispatcher notifies affected passengers, who can rebook themselves, with the change saved in one transaction. This targets late delay information and passenger satisfaction.
+- **Crew conflict.** A scheduler's pilot assignment is checked against three simplified FAA Part 117 rules before approval. A conflict blocks the assignment, tells the scheduler which rule failed, and suggests a compliant replacement. An override needs a reason, is checked again, and is refused if it still breaks a limit. Every step is recorded in an audit log that can't be edited. This targets the crew coverage gaps and rest violations.
+- **Passenger disruption.** When a dispatcher records a delay, every passenger booked on that flight gets a notice and can rebook onto an alternative flight. The seat and booking change in one transaction, and if the reservation system is down, the original booking is left unchanged. This targets late delay information and passenger satisfaction.
 
-Section 4 explains how the prototype simplifies the Assignment 3 architecture, and section 6 traces each requirement to what was built.
+Three roles (passenger, dispatcher, crew scheduler) sign in to the same local app, and each can only reach its own pages. In testing, delay notices appeared in about a millisecond against the 90-second target, and 200 of 200 scripted requests were answered within 3 seconds (section 8). These are prototype measurements on one laptop, not evidence for the charter's 24-month targets, which need the full system and real operations.
+
+Section 4 explains how the prototype simplifies the Assignment 3 architecture, section 5 shows the application, and section 6 traces each requirement to what was built.

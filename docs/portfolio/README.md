@@ -5,7 +5,7 @@ The final report ("Final Portfolio PDF"). One file per section; Konner compiles 
 | # | Section | Owner | File | Status |
 |---|---|---|---|---|
 | 1 | Executive summary | Konner | — | Written last |
-| 2 | SkyConnect problem | Konner | [`02-skyconnect-problem.md`](02-skyconnect-problem.md) | Draft |
+| 2 | SkyConnect problem | Konner | [`02-skyconnect-problem.md`](02-skyconnect-problem.md) | Updated 2026-12-06 to the build |
 | 3 | Key requirements | Nicholas | [03-key-requirements.md](03-key-requirements.md) | Draft for review |
 | 4 | Final architecture / database design | Konner (architecture), Nicholas (ERD) | [`04-architecture.md`](04-architecture.md) | Architecture updated 2026-12-06 with the as-built diagram ([`figures/architecture.svg`](figures/architecture.svg)); [editable ERD in section 4.6](04-architecture.md#46-database-design) |
 | 5 | Working application | Konner compiles; each writes their slice | [Dispatch](05-working-application-amey.md) · [Passenger and database](05-working-application-nicholas.md) · [Crew and platform](05-working-application-konner.md) | All three contributions drafted; final compilation pending |
