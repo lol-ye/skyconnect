@@ -172,3 +172,12 @@ Mutation check: changing the override so an `unknown` result counts as a pass ma
 `tests/test_crew.py` gained 5 tests: **29 passed**; full suite **130 passed in 46.87 s** (Windows 11, pinned `.venv`). With Jordan Lee blocked on SC205, the page suggests only Casey Vale (same role, passes the check), not Morgan Lane (captain) or Jordan; viewing the page writes nothing. A pilot who fails the check, or whose check is unknown, is not suggested, and nothing is suggested once another first officer is approved. Demo step 6 runs end to end: blocked assignment, override without a reason refused (400), override with a reason blocked (409), suggested pilot approved, and the audit log shows `ComplianceViolationDetected`, `OverrideBlocked` and `OverrideApplied` in order.
 
 Mutation check: suggesting pilots whose check is `unknown` made `test_unknown_check_is_never_suggested` fail (1 failed, 28 passed). The code was restored afterwards.
+
+## P-35 Audit filters, crew restart, run.sh and CI (Windows) · 2026-12-05
+
+Konner's machine, Windows 11, pinned `.venv`, pytest's default temp directory: **154 passed in 67.20 s** (130 before, plus 23 in `tests/test_audit.py` and 1 in `tests/test_crew_restart.py`).
+
+- The first full run after review had 9 failures in `tests/test_audit.py`. Cause: Claude added the shared `form-error` style to the audit page's error message, and the agent's tests matched the exact old markup `<p role="alert">`. Updating the expected markup fixed all 9; the application behaviour was unchanged.
+- `tests/test_crew_restart.py` (T5, demo step 7) runs the blocked assignment, the blocked override and the approved replacement through the real routes, then a separate Python process reopens the same SQLite file. All rows of `crew_assignments`, `duty_periods`, `compliance_checks` and `event_history` match, the flight page shows Casey Vale approved, and the audit page lists the three crew events.
+- `run.sh` in Git Bash on Windows: `bash -n` passed, `--help`, an unknown option and `--port abc` gave the expected messages, and `bash run.sh --port 5099` served `/login` with status 200. Not yet run on a Mac.
+- `.github/workflows/tests.yml` has not run yet; it runs on the first push.

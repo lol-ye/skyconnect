@@ -20,7 +20,18 @@ Needs Python 3.12 or newer. From the project folder in PowerShell:
 
 Then open http://127.0.0.1:5000. Press Ctrl+C to stop. If PowerShell blocks the script, run `powershell -ExecutionPolicy Bypass -File .\run.ps1`.
 
-A Mac/Linux script (`run.sh`) will be added before submission.
+## Quick start (Mac/Linux)
+
+Needs Python 3.12 or newer. From the project folder in a terminal:
+
+```bash
+./run.sh              # first run sets everything up, then starts the app
+./run.sh --reset      # wipe and reseed the database first (use before a demo)
+./run.sh --dev-login  # development only: sign in as any role at /dev/login
+./run.sh --port 5050  # use a different port
+```
+
+If the script isn't executable, run `bash run.sh`. It does the same steps as `run.ps1`. It has been tested in Git Bash on Windows but not yet on a Mac.
 
 ## Manual setup (once)
 

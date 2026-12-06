@@ -2,7 +2,34 @@
 {% block title %}Audit log{% endblock %}
 {% block content %}
   <h1>Audit log</h1>
-  <p class="muted">Every recorded event, newest first. Rows are never changed or deleted.</p>
+  <p class="muted">Recorded events, newest first. Rows are never changed or deleted.</p>
+  <form method="get" action="{{ url_for('audit.home') }}">
+    <label for="audit-type">Event type</label>
+    <select id="audit-type" name="type">
+      <option value="">All event types</option>
+      {% for event_type in event_types %}
+      <option value="{{ event_type }}"{% if event_type == selected_type %} selected{% endif %}>{{ event_type }}</option>
+      {% endfor %}
+    </select>
+    <label for="audit-entity">Entity</label>
+    <select id="audit-entity" name="entity">
+      <option value="">All entities</option>
+      {% for entity in entity_names %}
+      <option value="{{ entity }}"{% if entity == selected_entity %} selected{% endif %}>{{ entity }}</option>
+      {% endfor %}
+    </select>
+    <label for="audit-entity-id">Entity ID</label>
+    <input id="audit-entity-id" type="number" name="entity_id" min="1" step="1" value="{{ selected_entity_id }}">
+    <button type="submit">Filter</button>
+    <a href="{{ url_for('audit.home') }}">Clear filters</a>
+  </form>
+  {% if error %}
+  <p class="form-error" role="alert">{{ error }}</p>
+  {% else %}
+  <p>{{ matched_count }} {{ 'event' if matched_count == 1 else 'events' }} matched.</p>
+  {% if matched_count > limit %}
+  <p>Showing only the newest {{ limit }} matching events.</p>
+  {% endif %}
   {% if events %}
   <table>
     <thead>
@@ -21,7 +48,6 @@
       {% endfor %}
     </tbody>
   </table>
-  {% else %}
-  <p>No events yet.</p>
+  {% endif %}
   {% endif %}
 {% endblock %}
