@@ -1,10 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Alternative flights{% endblock %}
+{% block title %}{{ passenger_t('alternatives') }}{% endblock %}
 {% block content %}
-  <h1>Alternative flights for booking {{ booking_id }}</h1>
+  <h1>{{ passenger_t('alternatives_for', booking_id=booking_id) }}</h1>
   {% if flights %}
     <table>
-      <thead><tr><th>Flight</th><th>Departure (UTC)</th><th>Available seats</th><th>Action</th></tr></thead>
+      <thead>
+        <tr>
+          <th>{{ passenger_t('flight') }}</th><th>{{ passenger_t('departure') }}</th>
+          <th>{{ passenger_t('available_seats') }}</th><th>{{ passenger_t('action') }}</th>
+        </tr>
+      </thead>
       <tbody>
         {% for flight in flights %}
           <tr>
@@ -17,7 +22,7 @@
                 <input type="hidden" name="request_id" value="{{ request_id }}">
                 <input type="hidden" name="version" value="{{ version }}">
                 <input type="hidden" name="to_flight_id" value="{{ flight.id }}">
-                <button type="submit">Rebook</button>
+                <button type="submit">{{ passenger_t('rebook') }}</button>
               </form>
             </td>
           </tr>
@@ -25,7 +30,7 @@
       </tbody>
     </table>
   {% else %}
-    <p>No alternative flights are available for this booking.</p>
+    <p>{{ passenger_t('no_alternatives') }}</p>
   {% endif %}
-  <p><a href="{{ url_for('passenger.home') }}">Back to inbox</a></p>
+  <p><a href="{{ url_for('passenger.home') }}">{{ passenger_t('back_to_inbox') }}</a></p>
 {% endblock %}

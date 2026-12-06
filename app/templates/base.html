@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ passenger_lang|default('en') }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,19 +9,36 @@
 <body>
   <header class="topbar">
     <a class="brand" href="{{ url_for('index') }}">SkyConnect</a>
-    <span class="notice">Prototype · synthetic data only</span>
+    <span class="notice">{{ passenger_t('prototype') if passenger_lang else 'Prototype · synthetic data only' }}</span>
+    {% if passenger_lang %}
+      <form method="post" action="{{ url_for('passenger.set_language') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ language_return_to }}">
+        <label for="passenger-language">{{ passenger_t('language') }}</label>
+        <select id="passenger-language" name="lang">
+          {% for code, name in passenger_languages.items() %}
+            <option value="{{ code }}" lang="{{ code }}"{% if code == passenger_lang %} selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">{{ passenger_t('change_language') }}</button>
+      </form>
+    {% endif %}
     {% if session.get('role') %}
       <form class="logout" method="post" action="{{ url_for('identity.logout') }}">
-        <span>Signed in as {{ session.get('display_name') or session['role'] }} ({{ session['role'] }})</span>
+        {% if passenger_lang %}
+          <span>{{ passenger_t('signed_in', name=session.get('display_name') or passenger_t('passenger'), role=passenger_t('passenger')) }}</span>
+        {% else %}
+          <span>Signed in as {{ session.get('display_name') or session['role'] }} ({{ session['role'] }})</span>
+        {% endif %}
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit">Log out</button>
+        <button type="submit">{{ passenger_t('logout') if passenger_lang else 'Log out' }}</button>
       </form>
     {% endif %}
   </header>
   {% if config.DEV_LOGIN %}
   <div class="dev-banner">
-    Dev sign-in is ON: anyone can sign in as any role.
-    <a href="{{ url_for('devtools.login') }}">Switch role</a>
+    {{ passenger_t('dev_sign_in') if passenger_lang else 'Dev sign-in is ON: anyone can sign in as any role.' }}
+    <a href="{{ url_for('devtools.login') }}">{{ passenger_t('switch_role') if passenger_lang else 'Switch role' }}</a>
   </div>
   {% endif %}
   <main>

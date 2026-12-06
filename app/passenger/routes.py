@@ -1,11 +1,82 @@
+import re
+from functools import partial
 from uuid import uuid4
 
-from flask import abort, render_template, request
+from flask import abort, redirect, render_template, request, session, url_for
+from flask_wtf.csrf import CSRFError
 
 from ..db import get_db
 from ..dispatch import api as dispatch
 from ..identity.api import current_user_id, require_role
-from . import bp, rebooking
+from . import bp, i18n, rebooking
+
+
+def passenger_language():
+    lang = session.get("lang", "en")
+    return lang if lang in i18n.LANGUAGES else "en"
+
+
+@bp.context_processor
+def language_context():
+    if session.get("role") != "passenger" or current_user_id() is None:
+        return {}
+
+    lang = passenger_language()
+    return {
+        "passenger_lang": lang,
+        "passenger_languages": i18n.LANGUAGES,
+        "passenger_t": partial(i18n.translate, lang),
+        "passenger_notice": partial(i18n.translate_notice, lang),
+        "language_return_to": request.path if request.method == "GET" else url_for("passenger.home"),
+    }
+
+
+def passenger_error(title_key, message_key, status):
+    if session.get("role") != "passenger" or current_user_id() is None:
+        return render_template(
+            "error.html", code=status, title=i18n.translate("en", title_key),
+            message=i18n.translate("en", message_key),
+        ), status
+
+    lang = passenger_language()
+    return render_template(
+        "passenger_confirmation.html",
+        error_title=i18n.translate(lang, title_key),
+        error_message=i18n.translate(lang, message_key),
+        language_return_to=url_for("passenger.home"),
+    ), status
+
+
+@bp.errorhandler(CSRFError)
+def expired_form(error):
+    return passenger_error("expired_form", "reload_page", error.code)
+
+
+@bp.errorhandler(400)
+@bp.errorhandler(404)
+@bp.errorhandler(500)
+def request_error(error):
+    title_key, message_key = {
+        400: ("bad_request", "check_form"),
+        404: ("not_found", "page_unavailable"),
+        500: ("unexpected_error", "try_again"),
+    }[error.code]
+    return passenger_error(title_key, message_key, error.code)
+
+
+@bp.post("/language")
+@require_role("passenger")
+def set_language():
+    lang = request.form.get("lang")
+    if lang not in i18n.LANGUAGES:
+        return passenger_error("bad_request", "invalid_language", 400)
+
+    session["lang"] = lang
+    target = request.form.get("next", "")
+    # Passenger page paths use plain segments. Exclude empty segments, traversal and escapes.
+    if not re.fullmatch(r"/passenger/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]*", target):
+        target = url_for("passenger.home")
+    return redirect(target)
 
 
 @bp.get("/inbox")
@@ -56,7 +127,8 @@ def rebook(booking_id):
         abort(404)
     try:
         number = rebooking.rebook(booking_id, current_user_id(), target, version, request_id)
-    except (rebooking.RebookingError, dispatch.SeatTransferConflict) as exc:
-        status = exc.status if isinstance(exc, rebooking.RebookingError) else 409
-        return render_template("error.html", title="Rebooking unsuccessful", message=str(exc)), status
+    except rebooking.RebookingError as exc:
+        return passenger_error("rebooking_failed", exc.message_key, exc.status)
+    except dispatch.SeatTransferConflict:
+        return passenger_error("rebooking_failed", "seats_changed", 409)
     return render_template("passenger_confirmation.html", booking_id=booking_id, flight_number=number)

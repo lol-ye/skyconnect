@@ -1,7 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Rebooking confirmed{% endblock %}
+{% block title %}{{ error_title or passenger_t('confirmed') }}{% endblock %}
 {% block content %}
-  <h1>Rebooking confirmed</h1>
-  <p>Booking {{ booking_id }} was rebooked onto {{ flight_number }}.</p>
-  <p><a href="{{ url_for('passenger.home') }}">Back to inbox</a></p>
+  {% if error_title %}
+    <h1>{{ error_title }}</h1>
+    <p>{{ error_message }}</p>
+  {% else %}
+    <h1>{{ passenger_t('confirmed') }}</h1>
+    <p>{{ passenger_t('confirmation', booking_id=booking_id, flight_number=flight_number) }}</p>
+  {% endif %}
+  <p><a href="{{ url_for('passenger.home') }}">{{ passenger_t('back_to_inbox') }}</a></p>
 {% endblock %}
