@@ -173,11 +173,16 @@ async function main() {
   await go(pat, "/passenger/bookings/2/alternatives");
   await shot(pat, "10-not-found", "Another passenger's booking ID gets 404");
 
-  // Language switch (stretch)
+  // Language switch (stretch). Only when the app offers more than English (PASSENGER_LANGUAGES).
   await go(pat, "/passenger/");
-  await act(pat, `const f = ${formJs("/passenger/language")}; f.lang.value = "es";
-    f.querySelector("button[type=submit]").click();`);
-  await shot(pat, "11-passenger-inbox-spanish", "Passenger inbox in Spanish");
+  const { result: switcher } = await send("Runtime.evaluate", { expression: `!!${formJs("/passenger/language")}` }, pat);
+  if (switcher.value) {
+    await act(pat, `const f = ${formJs("/passenger/language")}; f.lang.value = "es";
+      f.querySelector("button[type=submit]").click();`);
+    await shot(pat, "11-passenger-inbox-spanish", "Passenger inbox in Spanish");
+  } else {
+    console.log("skipped 11-passenger-inbox-spanish: no language switcher (English only)");
+  }
 
   // 5. Failure handling: reservation outage
   await go(dana, "/dispatch/");

@@ -31,7 +31,7 @@
         {% endfor %}
       </nav>
     {% endif %}
-    {% if passenger_lang %}
+    {% if passenger_lang and passenger_languages|length > 1 %}
       <form class="inline-form" method="post" action="{{ url_for('passenger.set_language') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="next" value="{{ language_return_to }}">

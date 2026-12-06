@@ -29,6 +29,12 @@ def choose_language(client, lang, *, page=INBOX):
     return client.post(LANGUAGE, data={**fields, "lang": lang})
 
 
+@pytest.fixture(autouse=True)
+def spanish_offered(app):
+    """Spanish is switched off by default (P-49); these tests switch it on to keep its translations tested."""
+    app.config["PASSENGER_LANGUAGES"] = ("en", "es")
+
+
 @pytest.fixture
 def delayed_booking(app):
     now = datetime(2026, 12, 5, 13, tzinfo=UTC)

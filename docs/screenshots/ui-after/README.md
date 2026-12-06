@@ -1,6 +1,6 @@
 # Screenshots: ui-after
 
-Taken 2026-12-06T04:23 UTC by `scripts/take_screenshots.mjs` on a throwaway database with the synthetic seed data.
+Taken 2026-12-06T04:28 UTC by `scripts/take_screenshots.mjs` on a throwaway database with the synthetic seed data.
 
 | File | Screen |
 |---|---|
@@ -14,7 +14,6 @@ Taken 2026-12-06T04:23 UTC by `scripts/take_screenshots.mjs` on a throwaway data
 | `08-passenger-confirmation.png` | Rebooking confirmation on SC105 |
 | `09-forbidden.png` | A passenger opening the scheduler page gets 403 |
 | `10-not-found.png` | Another passenger's booking ID gets 404 |
-| `11-passenger-inbox-spanish.png` | Passenger inbox in Spanish |
 | `12-dispatch-outage-on.png` | Dispatcher turns on the reservation-system outage |
 | `13-passenger-outage-error.png` | Rebooking during the outage: friendly error, booking unchanged |
 | `14-crew-home.png` | Scheduler's flight list |

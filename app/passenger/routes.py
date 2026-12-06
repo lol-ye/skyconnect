@@ -2,7 +2,7 @@ import re
 from functools import partial
 from uuid import uuid4
 
-from flask import abort, redirect, render_template, request, session, url_for
+from flask import abort, current_app, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFError
 
 from ..db import get_db
@@ -11,9 +11,15 @@ from ..identity.api import current_user_id, require_role
 from . import bp, i18n, rebooking
 
 
+def offered_languages():
+    """The languages passengers may choose: English, plus any enabled in PASSENGER_LANGUAGES."""
+    codes = current_app.config.get("PASSENGER_LANGUAGES", i18n.DEFAULT_OFFERED)
+    return {code: i18n.LANGUAGES[code] for code in i18n.LANGUAGES if code == "en" or code in codes}
+
+
 def passenger_language():
     lang = session.get("lang", "en")
-    return lang if lang in i18n.LANGUAGES else "en"
+    return lang if lang in offered_languages() else "en"
 
 
 @bp.context_processor
@@ -24,7 +30,7 @@ def language_context():
     lang = passenger_language()
     return {
         "passenger_lang": lang,
-        "passenger_languages": i18n.LANGUAGES,
+        "passenger_languages": offered_languages(),
         "passenger_t": partial(i18n.translate, lang),
         "passenger_notice": partial(i18n.translate_notice, lang),
         "language_return_to": request.path if request.method == "GET" else url_for("passenger.home"),
@@ -68,7 +74,7 @@ def request_error(error):
 @require_role("passenger")
 def set_language():
     lang = request.form.get("lang")
-    if lang not in i18n.LANGUAGES:
+    if lang not in offered_languages():
         return passenger_error("bad_request", "invalid_language", 400)
 
     session["lang"] = lang

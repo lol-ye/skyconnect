@@ -7,6 +7,11 @@ LANGUAGES = {
     "es": "Español",
 }
 
+# The languages passengers can pick. Spanish keeps its translations below but is not offered
+# until a native speaker has reviewed them; set PASSENGER_LANGUAGES = ("en", "es") in the app
+# config to offer it (the tests do).
+DEFAULT_OFFERED = ("en",)
+
 TRANSLATIONS = {
     "en": {
         "prototype": "Prototype · synthetic data only",

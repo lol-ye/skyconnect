@@ -323,3 +323,12 @@ Screenshots in `docs/screenshots/ui-after/` retaken: SC105 and SC205 show a gree
 | Full suite | **200 passed in 84.30 s** (202 before, minus 4 pt/ht cases, plus 2 new) | Pass |
 
 Screenshots in `docs/screenshots/ui-after/` retaken; the switcher lists English and Español only.
+
+## P-49 · Spanish kept in the code but not offered
+
+| Run | Result | Status |
+|---|---|---|
+| `tests/test_passenger_i18n.py` (Spanish switched on by a fixture) plus new `tests/test_passenger_language_default.py` (4 tests) | 23 passed | Pass |
+| Full suite | **204 passed in 82.62 s** | Pass |
+
+Screenshots in `docs/screenshots/ui-after/` retaken: the passenger top bar has no language switcher, and the Spanish screenshot (11) is skipped and removed.
