@@ -9,14 +9,14 @@ from .api import (
     record_delay,
     reservation_is_unavailable,
     set_reservation_outage,
-    todays_flights,
+    upcoming_flights,
 )
 
 
 def _dashboard(error=None, status=200):
     return render_template(
         "dispatch.html",
-        flights=todays_flights(),
+        flights=upcoming_flights(),
         reservation_outage=reservation_is_unavailable(),
         error=error,
         format_time=lambda value: datetime.fromisoformat(value).strftime("%b %d, %H:%M"),

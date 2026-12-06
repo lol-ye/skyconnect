@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Dispatcher dashboard{% endblock %}
 {% block content %}
-  <h1>Today's flights</h1>
+  <h1>Today's and upcoming flights</h1>
   <p class="muted">All departure times are in UTC.</p>
   {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
   {% if flights %}
@@ -45,7 +45,7 @@
       </table>
     </div>
   {% else %}
-    <p>No flights are scheduled for today.</p>
+    <p>No flights are scheduled today or in the next 24 hours.</p>
   {% endif %}
   <section class="reservation-panel">
     <h2>Reservation simulator</h2>

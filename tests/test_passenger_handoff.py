@@ -2,8 +2,10 @@
 import json
 import subprocess
 import sys
+from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest.mock import patch
 
 from app import create_app, events
 from app.db import get_db, init_db
@@ -46,11 +48,14 @@ def login(client, name):
     return form.submit(client, "/login", email=name + "@example.test", password="SkyConnect-demo")
 
 
-def exercise(database):
+@patch("app.dispatch.api.datetime", wraps=datetime)
+def exercise(database, flight_clock):
+    start = datetime(2026, 12, 5, 13, tzinfo=UTC)
+    flight_clock.now.return_value = start
     app = create_app({"DATABASE": database, "DEV_LOGIN": False})
     with app.app_context():
-        init_db(seed_data)
-        # T5 uses the real assignment table and bus while the scheduler UI is pending.
+        init_db(lambda db: seed_data(db, schedule_day=start.date()))
+        # T5 writes the real assignment table and bus directly; tests/test_crew_restart.py covers the scheduler routes.
         with events.transaction() as db:
             assignment = db.execute(
                 "INSERT INTO crew_assignments (crew_id, flight_id, assigned_role, assignment_start, "

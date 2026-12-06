@@ -1,5 +1,7 @@
 """T3 passenger workflows and T6 access control with a simulated dispatcher."""
 import re
+from datetime import UTC, datetime, timedelta
+from unittest.mock import patch
 
 import pytest
 
@@ -66,9 +68,17 @@ def test_inbox_requires_signed_in_passenger(client, login_as):
 
 
 @pytest.fixture
-def sc101_delay(app):
+def flight_clock():
+    # Match the seed and dispatch clocks without freezing session or audit timestamps.
+    with patch("app.dispatch.api.datetime", wraps=datetime) as clock:
+        clock.now.return_value = datetime(2026, 12, 5, 13, tzinfo=UTC)
+        yield clock
+
+
+@pytest.fixture
+def sc101_delay(app, flight_clock):
     with app.app_context():
-        init_db(seed_data)
+        init_db(lambda db: seed_data(db, schedule_day=flight_clock.now(UTC).date()))
         with events.transaction() as conn:
             conn.execute(
                 "UPDATE flights SET status = 'delayed', est_dep = replace(sched_dep, 'T12:', 'T15:') "
@@ -224,3 +234,31 @@ def test_t5_t6_rebook_validates_booking_and_target(app, client, rebook_form):
         db.execute("UPDATE flights SET seats_available = 0 WHERE id = ?", (105,))
     assert client.post(url, data=fields).status_code == 409
     assert booking_state(app) == ((101, 1, "confirmed"), (38, 0))
+
+
+@pytest.mark.parametrize(("time_until_departure", "expected"), [
+    (-timedelta(days=1), False),
+    (timedelta(0), False),
+    (timedelta(hours=1), True),
+], ids=["departed-yesterday", "at-departure", "later-estimate"])
+def test_t3_estimated_departure_controls_listing(app, client, login_as, sc101_delay,
+                                                flight_clock, time_until_departure, expected):
+    # SC105 was scheduled for 14:00, after SC101 at 12:00. Keep all other eligibility rules satisfied.
+    now = datetime(2026, 12, 6, 13, tzinfo=UTC)
+    flight_clock.now.return_value = now
+    with app.app_context(), events.transaction() as db:
+        db.execute("UPDATE flights SET est_dep = ? WHERE id = ?", ((now + time_until_departure).isoformat(), 105))
+    login_as("passenger", 9001)
+    response = client.get("/passenger/bookings/1/alternatives")
+    assert response.status_code == 200
+    assert (b"SC105" in response.data) == expected
+
+
+def test_t5_estimated_departure_rechecked_on_submit(app, client, rebook_form, flight_clock):
+    url, fields = rebook_form  # Rendered at 13:00 UTC, with SC105 departing at 14:00.
+    before = booking_state(app)
+    flight_clock.now.return_value = datetime(2026, 12, 5, 14, 1, tzinfo=UTC)
+    response = client.post(url, data=fields)
+    assert response.status_code == 409
+    assert b"no longer an available alternative" in response.data
+    assert booking_state(app) == before == ((101, 1, "confirmed"), (38, 40))

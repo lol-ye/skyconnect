@@ -215,3 +215,32 @@ Konner's machine, Windows 11, pinned `.venv`. The crew code now matches `PROJECT
 | `test_t7_error_inside_the_check_is_unknown_not_a_500` | `compliance.check` raising gives 503 with no traceback and a pending row; approved crew kept | Pass |
 
 Full suite: **160 passed in 44.63 s**.
+
+## P-41 departure eligibility
+
+2026-12-05, Nicholas (Codex), PR #3. Amey found that Pat could select and rebook onto SC105 after its estimated departure. The fixed-clock tests exercise the alternatives page and submit Pat’s signed form.
+
+| Run | Command | Actual result |
+|---|---|---|
+| Before fix, application at `34051fc` | `python -m pytest -q tests/test_passenger.py -k estimated_departure` | 3 failed, 1 passed, 15 deselected in 22.25 s. Yesterday’s flight and a flight departing exactly at the fixed UTC time both appeared. A form opened at 13:00 and submitted at 14:01 for a 14:00 departure returned 200. |
+| After fix | Same focused command | 4 passed, 15 deselected in 1.74 s. The past and equality cases were excluded. A scheduled-status flight whose scheduled time had passed remained visible with a future estimate. The stale form returned 409 with the availability message. Pat’s booking remained confirmed on SC101 at version 1 and available seats stayed at 38/40. |
+| Full regression | `python -m pytest -q` | 105 passed in 17.44 s. |
+| T8 after fixture update | `python -m scripts.t8_performance` | The disposable schedule used the following UTC day so SC105 stayed eligible throughout the benchmark. Both notices were visible within 1.328 ms. All 200 sequential requests succeeded within 3 s, p95 1.414 ms and slowest 14.251 ms. |
+
+## P-42 · PR #4 merge and demo timing
+
+Konner's machine, Windows 11, pinned `.venv`. `main` was merged into PR #4's branch (conflicts only in the prompt and test logs; Nicholas's IDs renumbered to P-41 and AI-17). Before any code change, the merged branch passed **164**.
+
+Demo timing: with departed alternatives hidden (P-41), the seed's fixed 14:00 UTC SC105 left Pat nothing to rebook onto after 9 am Eastern. The demo now seeds relative to the current time and the dispatcher and crew pages list today plus the next 24 hours. `tests/test_demo.py` was rewritten with a fixed 22:30 UTC clock (5:30 pm Eastern, so the flights run past UTC midnight):
+
+| Test | Checks | Result |
+|---|---|---|
+| `test_demo_anchor_puts_sc101_one_to_two_hours_ahead` | At :00, :30 and :59 past the hour, SC101 departs more than 1 h and at most 2 h later | Pass |
+| `test_seeds_when_there_is_no_database` | SC101 at 00:00 UTC the next day, SC105 2 h later | Pass |
+| `test_untouched_demo_is_reseeded_ahead_of_now` | A database seeded 6 h earlier with nothing done is reseeded ahead of now | Pass |
+| `test_keeps_a_demo_in_progress` | With an event recorded and flights still listed, nothing changes | Pass |
+| `test_reseeds_a_demo_whose_flights_are_no_longer_listed` | Flights moved to 2026-01-01 are replaced; all new departures are after now | Pass |
+| `test_seeds_an_empty_schema` | Tables without flights are seeded | Pass |
+| `test_demo_plays_after_utc_midnight` | Dispatcher page lists SC101, SC105 and SC205; after a 180-minute delay Pat's alternatives show SC105; the crew page lists SC205; Jordan still fails rule 2 and Casey passes | Pass |
+
+Red check: with the dispatcher and crew pages switched back to `todays_flights()` (a pytest plugin, no code edit), `test_demo_plays_after_utc_midnight` **failed**. Full suite after the change: **167 passed in 48.91 s**.

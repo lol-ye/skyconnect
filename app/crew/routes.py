@@ -1,6 +1,6 @@
 from flask import abort, redirect, render_template, request, url_for
 
-from ..dispatch.api import todays_flights
+from ..dispatch.api import upcoming_flights
 from ..identity.api import current_user_id, require_role
 from . import bp
 from .assignments import (
@@ -40,7 +40,7 @@ def _show_flight(flight_id, message=None, status=200, failed_check=None):
 @bp.get("/")
 @require_role("scheduler")
 def home():
-    return render_template("crew_home.html", flights=todays_flights())
+    return render_template("crew_home.html", flights=upcoming_flights())
 
 
 @bp.get("/flights/<int:flight_id>")

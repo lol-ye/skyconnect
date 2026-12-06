@@ -1,5 +1,5 @@
 """Reset the local database and load the synthetic demo. OWNER: Nicholas."""
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 
 import click
 from flask.cli import with_appcontext
@@ -8,9 +8,35 @@ from werkzeug.security import generate_password_hash
 from .db import init_db
 
 
-def seed_data(conn):
-    """Build the demo on the reset day's UTC schedule."""
-    midnight = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+# SC101, the first flight, is seeded at anchor + 12 h. A live demo puts it 1 to
+# 2 hours ahead (2 h after the start of the current hour), so SC105, the
+# rebooking choice 2 h later, is still ahead throughout the demo.
+FIRST_FLIGHT_HOUR = 12
+DEMO_LEAD = timedelta(hours=2)
+
+
+def demo_anchor(now=None):
+    """The anchor for a live demo: SC101 departs 1 to 2 hours after `now` (UTC).
+
+    Every flight and duty moves by the same amount, so the crew rest results
+    (Jordan 8 h, Casey 12 h, Morgan 13 h before SC205) don't change.
+    """
+    now = (now or datetime.now(UTC)).astimezone(UTC)
+    hour = now.replace(minute=0, second=0, microsecond=0)
+    return hour + DEMO_LEAD - timedelta(hours=FIRST_FLIGHT_HOUR)
+
+
+def seed_data(conn, *, schedule_day=None, anchor=None):
+    """Build the demo schedule.
+
+    anchor: the UTC time every seeded hour counts from (see demo_anchor).
+    Otherwise midnight of schedule_day, defaulting to today (UTC); tests use
+    this fixed layout.
+    """
+    if anchor is not None:
+        midnight = anchor.astimezone(UTC)
+    else:
+        midnight = datetime.combine(schedule_day or datetime.now(UTC).date(), time.min, tzinfo=UTC)
 
     def at(hour):
         return (midnight + timedelta(hours=hour)).isoformat()
@@ -53,8 +79,9 @@ def seed_data(conn):
 @click.command("reset-db")
 @with_appcontext
 def reset_db_command():
-    """Drop all tables, recreate them and load the seed data."""
-    init_db(seed_data)
+    """Drop all tables, recreate them and load the seed data, timed for a live demo."""
+    anchor = demo_anchor()
+    init_db(lambda conn: seed_data(conn, anchor=anchor))
     click.echo("Database reset and seeded.")
 
 

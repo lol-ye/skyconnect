@@ -6,6 +6,12 @@ Instructions for AI coding agents (Codex, Claude Code and others) working in thi
 
 Newest first. Delete a notice once the teammate it's addressed to has acted on it.
 
+**2026-12-05 · From Konner · To Nicholas and Amey: PR #4 is merged, with fixes (P-42).** Pull first.
+- **IDs renumbered:** PR #4's P-31 and AI-14 were already used on `main`, so they are now **P-41** and **AI-17** (prompt file `docs/prompts/P-41-departure-eligibility.md`). The branch's original commit message still says P-31.
+- **Demo timing (Nicholas, your seed):** with departed flights hidden, SC105 (seeded at 14:00 UTC) vanished from Pat's alternatives after 9 am Eastern, so demo step 3 broke; the tests hid it by fixing the clock (AI-18). `seed_data()` now also takes `anchor=`, and the new `demo_anchor()` puts SC101 1 to 2 hours after the current time, with every flight and crew duty shifted by the same amount (Part 117 results unchanged). `reset-db` and `ensure-demo-data` seed that way; tests keep the fixed midnight layout.
+- **New dispatch function (Amey, your file):** `app/dispatch/api.py` gains read-only `upcoming_flights(now=None)`: today's UTC flights plus anything departing in the next 24 hours, so a demo seeded late in the UTC day still lists its flights after midnight. The dispatcher and crew pages use it; `todays_flights()` is unchanged and still there. Headings now say "Today's and upcoming flights". Please announce it with the module interfaces.
+- **Startup:** `run.ps1` / `run.sh` now reseed unless a demo is in progress (flights still listed and something already done). Use `-Reset` / `--reset` right before the real demo so the timing is fresh. This replaces the "no flights today" rule in the older notice below.
+
 **2026-12-05 · From Konner · To Nicholas: T7 now passes, and the earlier T7 wording was wrong.** PR #5 is merged and its finding was right. P-40 changed the crew code to match the plan: when duty history is missing or the check errors, the proposal is **saved as pending** (not approved), with a 503 retry message and a Retry check button, and approved crew is untouched. An error inside the check is now `unknown` (503), not a 500. Ignore the "saves nothing / don't say stays pending" wording in the notice below; it was an AI mistake (AI-16). Konner has already set T7 to Pass in `docs/portfolio/08-testing.md` (your section 8 draft), using the P-40 entry in `docs/test_results.md`; check the wording. Demo step 5 now behaves as the plan describes.
 
 **2026-12-05 · From Konner · To Nicholas: section 8 can be finished.** The crew workflow is on `main` (P-33 to P-35). Pull first.
@@ -18,7 +24,7 @@ Newest first. Delete a notice once the teammate it's addressed to has acted on i
 **2026-12-05 · From Konner · To Amey: a function was added to `app/dispatch/api.py`.** `get_flight(flight_id)` is new and read-only. It returns one flight's schedule, or None. The crew module uses it to work out a pilot's duty window, because it may not read the `flights` table directly. Nothing existing changed. Keep it when editing that file, and announce it if you list the module interfaces.
 
 **2026-12-05 · From Konner · To everyone: new behaviour and checks.**
-- `run.ps1` and `run.sh` now reseed automatically when there are no flights today (UTC), so the demo is never empty. `-Reset` / `--reset` still force a fresh start. See `README.md`.
+- `run.ps1` and `run.sh` reseed automatically (rule updated in the P-42 notice above), so the demo is never empty. `-Reset` / `--reset` still force a fresh start. See `README.md`.
 - GitHub Actions runs `pytest` on Windows and Ubuntu on every push. Check that the run is green after you push.
 
 ## What this project is

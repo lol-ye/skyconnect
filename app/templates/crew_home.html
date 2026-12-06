@@ -2,7 +2,7 @@
 {% block title %}Crew scheduling{% endblock %}
 {% block content %}
   <h1>Crew scheduling</h1>
-  <p class="muted">Today's flights. All times are in UTC. Assignments are checked against three <strong>simplified</strong> Part 117 rules.</p>
+  <p class="muted">Today's and upcoming flights (next 24 hours). All times are in UTC. Assignments are checked against three <strong>simplified</strong> Part 117 rules.</p>
   {% if flights %}
     <div class="table-scroll">
       <table>
@@ -23,7 +23,7 @@
       </table>
     </div>
   {% else %}
-    <p>No flights are scheduled for today.</p>
+    <p>No flights are scheduled today or in the next 24 hours.</p>
   {% endif %}
   <p><a href="{{ url_for('audit.home') }}">Audit log</a></p>
 {% endblock %}
