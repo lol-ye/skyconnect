@@ -18,6 +18,8 @@ Needs Python 3.12 or newer. From the project folder in PowerShell:
 
 `-DevLogin` is a temporary development shortcut. Use `/login` to test real credentials. Without it, `/dev/login` doesn't exist (404). While it's on, every page shows a yellow warning banner. Never use it for the demo.
 
+**Demo data is always dated today.** The pages list only today's flights (UTC). Each time `run.ps1` or `run.sh` starts, it checks for flights today; if there are none (the UTC date changed, which is 7 pm Eastern in winter, or there is no database yet) it reseeds automatically. If today's data exists it is kept, so restarting during a demo keeps your changes. To run the check by hand: `flask --app app ensure-demo-data`. If the app stays running past midnight UTC, restart it.
+
 Then open http://127.0.0.1:5000. Press Ctrl+C to stop. If PowerShell blocks the script, run `powershell -ExecutionPolicy Bypass -File .\run.ps1`.
 
 ## Quick start (Mac/Linux)

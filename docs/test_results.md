@@ -181,3 +181,9 @@ Konner's machine, Windows 11, pinned `.venv`, pytest's default temp directory: *
 - `tests/test_crew_restart.py` (T5, demo step 7) runs the blocked assignment, the blocked override and the approved replacement through the real routes, then a separate Python process reopens the same SQLite file. All rows of `crew_assignments`, `duty_periods`, `compliance_checks` and `event_history` match, the flight page shows Casey Vale approved, and the audit page lists the three crew events.
 - `run.sh` in Git Bash on Windows: `bash -n` passed, `--help`, an unknown option and `--port abc` gave the expected messages, and `bash run.sh --port 5099` served `/login` with status 200. Not yet run on a Mac.
 - `.github/workflows/tests.yml` first ran on the push of `04be97e` (run [47588897395](https://github.com/lol-ye/skyconnect/actions/runs/47588897395)): **passed** on ubuntu-latest (49 s) and windows-latest (1 min 37 s). GitHub warned that `actions/checkout@v4` and `actions/setup-python@v5` target the deprecated Node.js 20.
+
+## P-36 Demo data always dated today (Windows) · 2026-12-05
+
+Problem found by Konner while viewing the app: no flights on any page. The local database was seeded on 2026-12-04, and at 00:48 UTC on 2026-12-06 the pages, which list only today's UTC flights, had nothing to show. Reseeding fixed it.
+
+`tests/test_demo.py` (**4 passed**): with no database file the command seeds today's flights; with today's data plus a recorded change it changes nothing; with flights moved to an earlier date it reseeds today's flights and the earlier change is gone; an empty schema is seeded. On the real database, `bash run.sh --port 5098` printed "Demo data is already dated today (UTC); nothing was changed." and served `/login` with status 200. `run.ps1` parses cleanly. Full suite: **158 passed in 69.34 s**.

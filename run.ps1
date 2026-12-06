@@ -56,10 +56,15 @@ if ($newHash -ne $oldHash) {
     Set-Content -Path $hashFile -Value $newHash -Encoding ascii
 }
 
-# 3. Database (first run, or when -Reset is given)
-if ($Reset -or -not (Test-Path 'instance\skyconnect.sqlite')) {
+# 3. Database: -Reset always reseeds. Otherwise reseed only if there are no flights
+#    today (UTC), so the demo is never empty and a restart during the day keeps its data.
+if ($Reset) {
     & $venvPython -m flask --app app reset-db
     if ($LASTEXITCODE -ne 0) { throw 'Resetting the database failed. See the messages above.' }
+}
+else {
+    & $venvPython -m flask --app app ensure-demo-data
+    if ($LASTEXITCODE -ne 0) { throw 'Checking the demo data failed. See the messages above.' }
 }
 
 # 4. Start

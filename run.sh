@@ -79,12 +79,16 @@ if [ "$new_hash" != "$old_hash" ]; then
     printf '%s\n' "$new_hash" > "$hash_file"
 fi
 
-# 3. Database (first run, or when --reset is given)
-if [ "$reset" -eq 1 ] || [ ! -f instance/skyconnect.sqlite ]; then
+# 3. Database: --reset always reseeds. Otherwise reseed only if there are no flights
+#    today (UTC), so the demo is never empty and a restart during the day keeps its data.
+if [ "$reset" -eq 1 ]; then
     if ! "$venv_python" -m flask --app app reset-db; then
         echo "Resetting the database failed. See the messages above." >&2
         exit 1
     fi
+elif ! "$venv_python" -m flask --app app ensure-demo-data; then
+    echo "Checking the demo data failed. See the messages above." >&2
+    exit 1
 fi
 
 # 4. Start
