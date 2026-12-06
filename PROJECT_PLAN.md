@@ -58,7 +58,7 @@ Part 117 covers pilots only, so the crew we seed are captains and first officers
 - **Planned (committed, but dropped at checkpoint 2 if we are behind):** Workflow A end to end, with the passenger role.
 - **Stretch (only after checkpoint 3):**
   - a delay automatically re-checks the delayed flight's crew, which links Workflow A to Workflow B
-  - a language switch for English, Spanish, Portuguese and Haitian Creole (REQ-PP-004)
+  - a language switch for English and Spanish (REQ-PP-004; built with four languages in P-45, cut to two in P-48)
   - auto-refresh on the dispatcher dashboard (NFR-PER-002)
 - **Out of scope** (marked Not Implemented in the traceability matrix, with reasons):
   - offline crew sync (REQ-CM-005)
@@ -209,7 +209,7 @@ The signed-in user's id and role always come from the session. A route never tru
 | `POST /dispatch/flights/<flight_id>/delay` | dispatcher | minutes, reason | Record a delay and publish FlightDelayed |
 | `POST /dispatch/reservation-outage` | dispatcher | on or off | Demo switch for the failure test |
 | `GET /passenger/inbox` | passenger | — | The passenger's own notifications |
-| `POST /passenger/language` | passenger | lang (en, es, pt or ht) | Set the passenger pages' language for the session (added in P-45, stretch item REQ-PP-004) |
+| `POST /passenger/language` | passenger | lang (en or es) | Set the passenger pages' language for the session (added in P-45, stretch item REQ-PP-004; Portuguese and Haitian Creole removed in P-48) |
 | `GET /passenger/bookings/<booking_id>/alternatives` | passenger (own booking only) | — | Alternative flights |
 | `POST /passenger/bookings/<booking_id>/rebook` | passenger (own booking only) | to_flight_id, request_id, version | Rebook in one transaction |
 | `GET /crew/flights/<flight_id>` | scheduler | — | Current assignment, check results and alerts |

@@ -60,14 +60,8 @@ def delayed_booking(app):
         ("es", "Tu vuelo SC101 se ha retrasado 180 minutos.",
          "Tu vuelo (referencia 101) se ha retrasado.", "Salida (UTC)", "Cambiar vuelo",
          "La reserva 1 se cambió al vuelo SC105.", "Cerrar sesión"),
-        ("pt", "Seu voo SC101 atrasou 180 minutos.",
-         "Seu voo (referência 101) está atrasado.", "Partida (UTC)", "Remarcar",
-         "A reserva 1 foi remarcada para o voo SC105.", "Sair"),
-        ("ht", "Vòl ou a SC101 anreta 180 minit.",
-         "Vòl ou a (referans 101) anreta.", "Depa (UTC)", "Chanje vòl",
-         "Rezèvasyon 1 la chanje pou vòl SC105.", "Dekonekte"),
     ],
-    ids=["en", "es", "pt", "ht"],
+    ids=["en", "es"],
 )
 def test_t3_localized_notification_and_rebooking(
     app, client, login_as, delayed_booking, lang, notice, reference_notice, departure,
@@ -82,7 +76,7 @@ def test_t3_localized_notification_and_rebooking(
     inbox = client.get(change.location).get_data(as_text=True)
     assert f'<html lang="{lang}">' in inbox
     assert f'<option value="{lang}" lang="{lang}" selected>' in inbox
-    assert all(name in inbox for name in ("English", "Español", "Português", "Kreyòl ayisyen"))
+    assert all(name in inbox for name in ("English", "Español"))
     assert f"<p>{notice}</p>" in inbox
     assert f"<p>{reference_notice}</p>" in inbox
     assert "A different notice from the airline." in inbox
@@ -117,9 +111,7 @@ def test_t3_localized_notification_and_rebooking(
 @pytest.mark.parametrize(("lang", "message"), [
     ("en", "Reservation system unavailable. Your original booking is unchanged."),
     ("es", "El sistema de reservas no está disponible. Tu reserva original sigue igual."),
-    ("pt", "O sistema de reservas está indisponível. Sua reserva original continua igual."),
-    ("ht", "Sistèm rezèvasyon an pa disponib. Rezèvasyon ou te genyen an rete menm jan an."),
-], ids=["en", "es", "pt", "ht"])
+], ids=["en", "es"])
 def test_t7_localized_reservation_outage(app, client, login_as, delayed_booking, lang, message):
     login_as("passenger", 9001)
     assert choose_language(client, lang, page=ALTERNATIVES).location == ALTERNATIVES
@@ -147,6 +139,17 @@ def test_english_default_and_missing_translation_fallback(client, login_as, monk
     assert translate("es", "inbox") == "Passenger inbox"
 
 
+@pytest.mark.parametrize("lang", ["pt", "ht"])
+def test_t4_removed_languages_are_rejected(client, login_as, lang):
+    login_as("passenger", 9001)
+    response = choose_language(client, lang)
+    assert response.status_code == 400
+    with client.session_transaction() as session:
+        assert session.get("lang", "en") == "en"
+    inbox = client.get(INBOX).get_data(as_text=True)
+    assert "Português" not in inbox and "Kreyòl" not in inbox
+
+
 def test_t4_unknown_language_preserves_choice(client, login_as):
     login_as("passenger", 9001)
     assert choose_language(client, "es").status_code == 302
@@ -161,12 +164,12 @@ def test_t4_unknown_language_preserves_choice(client, login_as):
 
 def test_t4_language_requires_csrf(client, login_as):
     login_as("passenger", 9001)
-    assert choose_language(client, "pt").status_code == 302
-    response = client.post(LANGUAGE, data={"lang": "es"})
+    assert choose_language(client, "es").status_code == 302
+    response = client.post(LANGUAGE, data={"lang": "en"})
     assert response.status_code == 400
-    assert "Este formulário expirou" in response.get_data(as_text=True)
+    assert "Este formulario ha caducado" in response.get_data(as_text=True)
     with client.session_transaction() as session:
-        assert session["lang"] == "pt"
+        assert session["lang"] == "es"
 
 
 @pytest.mark.parametrize(("role", "user_id", "path", "heading"), [
@@ -177,7 +180,7 @@ def test_t6_language_is_passenger_only(client, login_as, role, user_id, path, he
     login_as(role, user_id)
     english_page = client.get(path).get_data(as_text=True)
     login_as("passenger", 9001)
-    assert choose_language(client, "ht").status_code == 302
+    assert choose_language(client, "es").status_code == 302
     fields = form_fields(client.get(INBOX).get_data(as_text=True), LANGUAGE)
     login_as(role, user_id)
     page = client.get(path).get_data(as_text=True)
@@ -191,7 +194,7 @@ def test_t6_language_is_passenger_only(client, login_as, role, user_id, path, he
     response = client.post(LANGUAGE, data={**fields, "lang": "es"})
     assert response.status_code == 403
     with client.session_transaction() as session:
-        assert session["lang"] == "ht"
+        assert session["lang"] == "es"
 
 
 @pytest.mark.parametrize("target", [

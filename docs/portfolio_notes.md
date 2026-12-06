@@ -36,6 +36,7 @@ Add each teammate's tools as they start using them.
 
 - **2026-12-06 (P-45): stretch items built.** Konner asked for all three stretch items. They touch three owners' areas, so each Codex agent got its own worktree and file list, and the owners get notices in AGENTS.md. The plan says to drop stretch items if the due date is before December 7; the due date is still not recorded, so check it before presenting them.
 - **2026-12-06 (P-46): UI refresh with before and after screenshots.** The app looked like a wireframe. Claude captured every demo screen first (`docs/screenshots/ui-before/`) with a repeatable script, then three Codex agents restyled it from one class contract, so the CSS and templates could be written at the same time without conflicts. Text, forms and routes did not change, so the tests did not need to. The after set is in `docs/screenshots/ui-after/`; pairs from these folders can serve as the assignment's 3–5 prompt-to-application screenshots. Lesson: tests cannot see layout bugs (AI-21), so look at the screens.
+- **2026-12-06 (P-48): languages cut to English and Spanish.** Konner removed Portuguese and Haitian Creole. They were machine translations nobody on the team could check, and the P-45 notice had already flagged the Haitian Creole as the riskiest. REQ-PP-004 stays Partially Implemented: two of the four launch languages.
 
 ## Lessons learned (section 14)
 

@@ -314,3 +314,12 @@ Visual check: `node scripts/take_screenshots.mjs` walked the whole demo (login, 
 | Full suite | **202 passed in 90.81 s** | Pass |
 
 Screenshots in `docs/screenshots/ui-after/` retaken: SC105 and SC205 show a green "On Time" badge, and SC101 shows "Delayed" and "At risk" after the delay.
+
+## P-48 · Passenger languages cut to English and Spanish
+
+| Run | Result | Status |
+|---|---|---|
+| `tests/test_passenger_i18n.py` (pt/ht cases removed; new `test_t4_removed_languages_are_rejected` for pt and ht) | 19 passed | Pass |
+| Full suite | **200 passed in 84.30 s** (202 before, minus 4 pt/ht cases, plus 2 new) | Pass |
+
+Screenshots in `docs/screenshots/ui-after/` retaken; the switcher lists English and Español only.
