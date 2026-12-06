@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Crew for {{ flight.flight_number }}{% endblock %}
+{% block content %}
+  <h1>Crew for {{ flight.flight_number }}</h1>
+  <p>
+    {{ flight.origin }} → {{ flight.destination }} · {{ flight.status | capitalize }}<br>
+    Duty window checked: {{ duty_start.strftime("%Y-%m-%d %H:%M") }} to {{ duty_end.strftime("%Y-%m-%d %H:%M") }} UTC
+  </p>
+  <p class="muted">The prototype checks three <strong>simplified</strong> Part 117 rules: no overlapping duty, at least 10 hours of rest, and a duty period of at most 13 hours.</p>
+
+  {% if message %}<p class="form-error" role="alert">{{ message }}</p>{% endif %}
+
+  <h2>Assignments</h2>
+  {% if assignments %}
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">Pilot</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Latest check</th><th scope="col">Replace or override</th></tr>
+        </thead>
+        <tbody>
+          {% for a in assignments %}
+            {% set check = latest_check.get(a.id) %}
+            <tr>
+              <th scope="row">{{ a.name }}</th>
+              <td>{{ role_labels[a.assigned_role] | capitalize }}</td>
+              <td>
+                {{ a.status | capitalize }}
+                {% if a.status == "blocked" %}<strong class="at-risk">Conflict</strong>{% endif %}
+                {% if a.status == "pending" %}<strong class="at-risk">Not checked</strong>{% endif %}
+              </td>
+              <td>
+                {% if check %}
+                  {{ check.result | capitalize }}{% if check.rule %} · {{ check.rule }}{% endif %}<br>
+                  <span class="muted">{{ check.name }}: {{ check.details }}</span>
+                {% else %}—{% endif %}
+              </td>
+              <td>
+                {% if a.status == "pending" %}
+                  <p>The compliance check could not run, so {{ a.name }} is not approved.</p>
+                  <form class="delay-form" method="post" action="{{ url_for('crew.assign', flight_id=flight.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="crew_id" value="{{ a.crew_id }}">
+                    <button type="submit">Retry check for {{ a.name }}</button>
+                  </form>
+                {% endif %}
+                {% if a.status == "blocked" %}
+                  {% set suggested = suggestions.get(a.id, []) %}
+                  {% if suggested %}
+                    <p><strong>Suggested compliant {{ role_labels[a.assigned_role] }}:</strong> passes all three simplified rules now.</p>
+                    {% for member in suggested %}
+                      <form class="delay-form suggestion" method="post" action="{{ url_for('crew.override_assignment', assignment_id=a.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="version" value="{{ a.version }}">
+                        <input type="hidden" name="crew_id" value="{{ member.id }}">
+                        <label>Reason
+                          <input name="reason" required>
+                        </label>
+                        <button type="submit">Replace with {{ member.name }}</button>
+                      </form>
+                    {% endfor %}
+                  {% else %}
+                    <p class="muted">No other {{ role_labels[a.assigned_role] }} passes the check right now.</p>
+                  {% endif %}
+                {% endif %}
+                <form class="delay-form" method="post" action="{{ url_for('crew.override_assignment', assignment_id=a.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="version" value="{{ a.version }}">
+                  <label>Pilot
+                    <select name="crew_id" required>
+                      {% for member in crew if member.role == a.assigned_role %}
+                        <option value="{{ member.id }}" {% if member.id == a.crew_id %}selected{% endif %}>{{ member.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                  <label>Reason
+                    <input name="reason" required>
+                  </label>
+                  <button type="submit">Re-check and apply</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No pilots are assigned to this flight yet.</p>
+  {% endif %}
+
+  <h2>Assign a pilot</h2>
+  <form method="post" action="{{ url_for('crew.assign', flight_id=flight.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Pilot
+      <select name="crew_id" required>
+        {% for member in crew %}
+          <option value="{{ member.id }}">{{ member.name }} ({{ role_labels[member.role] }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">Check and assign</button>
+  </form>
+
+  <p><a href="{{ url_for('crew.home') }}">Back to flights</a> · <a href="{{ url_for('audit.home') }}">Audit log</a></p>
+{% endblock %}

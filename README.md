@@ -2,6 +2,8 @@
 
 CSC431/ECE412 final group project: a local prototype of the SkyConnect Smart Flight Operations Management System. All data is synthetic.
 
+> **Team: read the "Team notices" at the top of [`AGENTS.md`](AGENTS.md#team-notices-agents-tell-your-teammate-about-any-notice-addressed-to-them-at-the-start-of-the-session).** There are notices for Nicholas (section 8) and Amey (`dispatch/api.py`).
+
 - **Plan, scope and ownership:** [`PROJECT_PLAN.md`](PROJECT_PLAN.md)
 - **Rules for AI coding agents:** [`AGENTS.md`](AGENTS.md)
 - **Evidence logs (prompts, AI mistakes, tests):** [`docs/`](docs/)
@@ -18,9 +20,22 @@ Needs Python 3.12 or newer. From the project folder in PowerShell:
 
 `-DevLogin` is a temporary development shortcut. Use `/login` to test real credentials. Without it, `/dev/login` doesn't exist (404). While it's on, every page shows a yellow warning banner. Never use it for the demo.
 
+**Demo data is always dated today.** The pages list only today's flights (UTC). Each time `run.ps1` or `run.sh` starts, it checks for flights today; if there are none (the UTC date changed, which is 7 pm Eastern in winter, or there is no database yet) it reseeds automatically. If today's data exists it is kept, so restarting during a demo keeps your changes. To run the check by hand: `flask --app app ensure-demo-data`. If the app stays running past midnight UTC, restart it.
+
 Then open http://127.0.0.1:5000. Press Ctrl+C to stop. If PowerShell blocks the script, run `powershell -ExecutionPolicy Bypass -File .\run.ps1`.
 
-A Mac/Linux script (`run.sh`) will be added before submission.
+## Quick start (Mac/Linux)
+
+Needs Python 3.12 or newer. From the project folder in a terminal:
+
+```bash
+./run.sh              # first run sets everything up, then starts the app
+./run.sh --reset      # wipe and reseed the database first (use before a demo)
+./run.sh --dev-login  # development only: sign in as any role at /dev/login
+./run.sh --port 5050  # use a different port
+```
+
+If the script isn't executable, run `bash run.sh`. It does the same steps as `run.ps1`. It has been tested in Git Bash on Windows but not yet on a Mac.
 
 ## Manual setup (once)
 

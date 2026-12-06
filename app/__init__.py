@@ -38,9 +38,9 @@ def create_app(test_config=None):
     events.init_app(app)
     seed.init_app(app)
 
-    from . import audit, compliance, crew, devtools, dispatch, identity, passenger
+    from . import audit, compliance, crew, demo, devtools, dispatch, identity, passenger
 
-    for module in (identity, dispatch, passenger, crew, compliance, audit, devtools):
+    for module in (identity, dispatch, passenger, crew, compliance, audit, demo, devtools):
         module.init_app(app)
 
     from .identity.api import ROLE_HOME

@@ -9,13 +9,13 @@ Fill in from real runs only. Keep failures together with how they were fixed.
 | T1 Successful login | REQ-SC-005 | Correct credentials take each seeded user to their role's home page with a valid session | Real login and logout succeed for all three seeded roles. | Pass |
 | T2 Invalid login and lockout | NFR-SEC-002 | Generic error; 5 failures lock the account for 15 min; only a password hash stored | Generic response for unknown users, wrong passwords and locked accounts. Five failures lock the account for 15 minutes, failures are audited, and expiry restores access. | Pass |
 | T3 Delay → notification → rebook | REQ-PP-001, REQ-PP-002, REQ-DM-001 | Every passenger on the delayed flight is notified; rebooking confirmed and shown | On combined revision 9554476, Dana submitted the 180-minute SC101 delay in Chrome. Ari and Pat each saw the notice. Pat selected SC105, used Amey’s simulator and saw the booking 1 confirmation. SC101 and SC105 ended at 39 available seats each. The earlier P-26 run used a simulated initial delay. | Pass |
-| T4 Invalid input | Validation | Each invalid input gets a clear error; database unchanged | Dispatch rejects negative, fractional or overflowing minutes, a blank reason, a past flight date and unknown flight IDs. The schedule and audit remain unchanged. Crew cases remain open. | Partial |
+| T4 Invalid input | Validation | Each invalid input gets a clear error; database unchanged | Dispatch rejects negative, fractional or overflowing minutes, a blank reason, a past flight date and unknown flight IDs. The schedule and audit remain unchanged. P-33 covered invalid crew IDs and empty override reasons with unchanged state. | Pass |
 | T5 Database transaction | REQ-CM-006, REQ-PP-002, AD-08 | Injected failures roll back both writes; duplicates processed once; data survives restart | Assignment/audit failure rolled back and retry committed once. Seat/booking failure rolled back, a full flight was rejected and a repeated request consumed one seat. A second app process reopened the same database and recovered the approved SC205 assignment, both bookings, 39/39 seats, one confirmed request and identical audit rows. | Pass |
-| T6 Authorization restriction | REQ-SC-005 | Wrong role gets 403; another user's record gets 404 | Role checks, redirects, dispatch CSRF checks and 404 for another passenger’s booking passed. A dispatcher-to-override 403 and unchanged state await the override route. | Partial |
-| T7 Failure condition | REQ-FS-005, AD-03, AD-04 | Friendly message, nothing changed, failure logged; unknown Part 117 result keeps the assignment pending | A friendly 503 preserved the booking and seats, logged the outage and allowed retry. The scheduler pending/retry path with approved crew unchanged awaits integration. | Partial |
+| T6 Authorization restriction | REQ-SC-005 | Wrong role gets 403; another user's record gets 404 | Role checks, redirects, dispatch CSRF checks and 404 for another passenger’s booking passed. P-33 verified 403 and unchanged state on a dispatcher override attempt. | Pass |
+| T7 Failure condition | REQ-FS-005, AD-03, AD-04 | Friendly message, nothing changed, failure logged; unknown Part 117 result keeps the assignment pending | The reservation outage preserved Pat’s booking and seats and logged the failure. After the P-40 fix, missing crew history returns 503 with a retry message and saves the proposal as **pending** (not approved, no duty added), with an `unknown` check row; approved crew is untouched and a Retry check button re-checks the same row. An error raised inside the check is treated as `unknown` (503, pending), no longer a 500. A history-read error during override returns 503, keeps the approved assignment and logs OverrideBlocked. | Pass (P-40) |
 | T8 Performance | NFR-PER-001, NFR-PER-003 | Notice within 90 s; 95% of requests within 3 s | Latest run (P-28): both SC101 notices visible within 1.23 ms. All 200 sequential requests finished within 3 s, slowest 5.88 ms. Both dated runs appear below. | Pass (local workload) |
-| T9 Part 117 boundaries | REQ-CM-002, NFR-COM-001 | Below / at / above each limit | Rule level: every boundary in the plan's T9 table behaves as expected (9 h 59 min rest fails, 10 h 00 passes; 13 h 00 duty passes, 13 h 01 fails; 1-minute overlap fails, touching doesn't; midnight crossing and UTC−5 input correct; missing history is "unknown"). Not yet wired to the scheduler's assignment page | Pass (rule level) |
-| T10 Illegal override blocked | REQ-CM-006, NFR-SAF-001 | No-reason override refused; illegal one blocked and logged; legal one approved and logged | Not run yet | — |
+| T9 Part 117 boundaries | REQ-CM-002, NFR-COM-001 | Below / at / above each limit | Rule level: every boundary in the plan's T9 table behaves as expected (9 h 59 min rest fails, 10 h 00 passes; 13 h 00 duty passes, 13 h 01 fails; 1-minute overlap fails, touching doesn't; midnight crossing and UTC−5 input correct; missing history is "unknown"). P-33 also verified the scheduler alert, blocked assignment and violation audit on SC205. | Pass |
+| T10 Illegal override blocked | REQ-CM-006, NFR-SAF-001 | No-reason override refused; illegal one blocked and logged; legal one approved and logged | P-33 verified refusal for an empty reason, audited blocking and approval, and stale form rejection. | Pass |
 
 ## Run log
 
@@ -149,7 +149,74 @@ The assignment write uses the T5 transaction fixture because the scheduler route
 
 Full-suite runs on December 5: 101 passed in 37.16 s during integration. After simplifying the test’s subprocess launcher, the committed test revision `0bf9d9e` passed all 101 in 15.88 s. Both used Python 3.12 and the project virtual environment.
 
-## P-31 departure eligibility
+## P-31 PR #3 merge check (Windows) · 2026-12-05
+
+Konner ran `python -m pytest -q` in the pinned `.venv` on Windows 11 three times: on the PR branch `nick-passenger-inbox` at `34051fc` (**101 passed in 23.97 s**), on a local merge of that branch into main `fd8cbd3` (**101 passed in 25.26 s**), and on main after merging PR #3 as `c0b0865` (**101 passed in 23.41 s**). There were no failures, so no fixes were needed.
+
+## P-33 Crew workflow (Windows) · 2026-12-05
+
+Konner ran `python -m pytest -q` in the pinned `.venv` on Windows 11. The first run after adding the crew routes stopped with 2 collection errors from a circular import (AI-14). After the fix, the existing suite passed (**101 passed**), the new `tests/test_crew.py` passed (**24 passed**), and the full suite passed (**125 passed in 42.43 s**).
+
+| Test | What `tests/test_crew.py` checks | Status |
+|---|---|---|
+| T9 | Jordan Lee on SC205 (8 h rest) is saved as blocked, the page names rule 2 and the rest shortfall, a `ComplianceViolationDetected` row is written, and no duty period is added | Pass |
+| T10 | An empty reason gets 400 and changes nothing. An illegal override gets 409 and an `OverrideBlocked` row with user, UTC time and reason. After a 2-hour delay gives exactly 10 h rest, the same override is approved with an `OverrideApplied` row. A stale form gets 409 and changes nothing | Pass |
+| T7 (crew) | Missing duty history: 503 with a retry message, nothing saved, and the approved captain is untouched. A check error during an override: 503, assignment unchanged, `OverrideBlocked` logged, no stack trace | Both crew tests passed. See P-38 for the unmet pending-state requirement. |
+| T4 (crew) | Unknown, non-numeric, negative and oversized crew IDs get 400 with no change; unknown flight or assignment gets 404; a captain can't replace a first officer | Pass |
+| T6 (crew) | A dispatcher's override attempt gets 403 and changes nothing; a passenger gets 403 on crew pages; crew forms need a CSRF token | Pass |
+
+Mutation check: changing the override so an `unknown` result counts as a pass made `test_t7_check_error_blocks_override_and_logs_it` fail (1 failed, 23 passed). The code was restored afterwards.
+
+## P-34 Suggested replacement (Windows) · 2026-12-05
+
+`tests/test_crew.py` gained 5 tests: **29 passed**; full suite **130 passed in 46.87 s** (Windows 11, pinned `.venv`). With Jordan Lee blocked on SC205, the page suggests only Casey Vale (same role, passes the check), not Morgan Lane (captain) or Jordan; viewing the page writes nothing. A pilot who fails the check, or whose check is unknown, is not suggested, and nothing is suggested once another first officer is approved. Demo step 6 runs end to end: blocked assignment, override without a reason refused (400), override with a reason blocked (409), suggested pilot approved, and the audit log shows `ComplianceViolationDetected`, `OverrideBlocked` and `OverrideApplied` in order.
+
+Mutation check: suggesting pilots whose check is `unknown` made `test_unknown_check_is_never_suggested` fail (1 failed, 28 passed). The code was restored afterwards.
+
+## P-35 Audit filters, crew restart, run.sh and CI (Windows) · 2026-12-05
+
+Konner's machine, Windows 11, pinned `.venv`, pytest's default temp directory: **154 passed in 67.20 s** (130 before, plus 23 in `tests/test_audit.py` and 1 in `tests/test_crew_restart.py`).
+
+- The first full run after review had 9 failures in `tests/test_audit.py`. Cause: Claude added the shared `form-error` style to the audit page's error message, and the agent's tests matched the exact old markup `<p role="alert">`. Updating the expected markup fixed all 9; the application behaviour was unchanged.
+- `tests/test_crew_restart.py` (T5, demo step 7) runs the blocked assignment, the blocked override and the approved replacement through the real routes, then a separate Python process reopens the same SQLite file. All rows of `crew_assignments`, `duty_periods`, `compliance_checks` and `event_history` match, the flight page shows Casey Vale approved, and the audit page lists the three crew events.
+- `run.sh` in Git Bash on Windows: `bash -n` passed, `--help`, an unknown option and `--port abc` gave the expected messages, and `bash run.sh --port 5099` served `/login` with status 200. Not yet run on a Mac.
+- `.github/workflows/tests.yml` first ran on the push of `04be97e` (run [47588897395](https://github.com/lol-ye/skyconnect/actions/runs/47588897395)): **passed** on ubuntu-latest (49 s) and windows-latest (1 min 37 s). GitHub warned that `actions/checkout@v4` and `actions/setup-python@v5` target the deprecated Node.js 20.
+
+## P-36 Demo data always dated today (Windows) · 2026-12-05
+
+Problem found by Konner while viewing the app: no flights on any page. The local database was seeded on 2026-12-04, and at 00:48 UTC on 2026-12-06 the pages, which list only today's UTC flights, had nothing to show. Reseeding fixed it.
+
+`tests/test_demo.py` (**4 passed**): with no database file the command seeds today's flights; with today's data plus a recorded change it changes nothing; with flights moved to an earlier date it reseeds today's flights and the earlier change is gone; an empty schema is seeded. On the real database, `bash run.sh --port 5098` printed "Demo data is already dated today (UTC); nothing was changed." and served `/login` with status 200. `run.ps1` parses cleanly. Full suite: **158 passed in 69.34 s**.
+
+## P-38 · Scheduler failure handling
+
+Nicholas tested main revision `f496d903a2b8ec153b1e26305df52851b134623e` on disposable seeded SQLite databases. Running `.venv/bin/python -m pytest -q tests/test_crew.py tests/test_passenger.py -k t7` gave **3 passed, 41 deselected in 20.98 s**. The cases covered the following outcomes.
+
+| Failure | Scheduler or passenger response | Stored state |
+|---|---|---|
+| Missing history while proposing Jordan on SC205 | 503 with retry guidance | Morgan remained the sole approved captain. Assignment, duty, check and audit snapshots matched their pre-request values. |
+| History lookup raised during an override for Casey | 503 with an unchanged-assignment message, without a traceback | Casey’s approved assignment and version stayed intact. The audit recorded OverrideBlocked with outcome “blocked: check could not run”. |
+| Reservation provider unavailable | Friendly 503 followed by successful retry after recovery | Pat remained on SC101 during the outage, seats stayed at 38/40, and RebookingRejected recorded the failure. |
+
+A separate signed scheduler session approved Morgan on SC205, then proposed Casey. Injecting RuntimeError into `app.crew.api.duty_history` returned 503. Injecting it directly into `app.compliance.api.check` returned the generic 500 page. Both pages offered retry, neither exposed a traceback, and the complete before/after snapshots of crew assignments, duty periods, compliance checks and audit rows matched.
+
+**T7 requirement status remains partial.** The three passing tests verify the observed failure handling. The plan also requires a pending assignment when the check cannot run. The failed proposal left no assignment row for the scheduler to resume. This criterion remains unmet unless the implementation changes or the team revises the plan.
+
+P-39 documentation pre-push check, 2026-12-05: `.venv/bin/python -m pytest -q` passed all 158 tests in 51.11 s. T7 retains the partial requirement status above.
+
+## P-40 · T7 pending state implemented
+
+Konner's machine, Windows 11, pinned `.venv`. The crew code now matches `PROJECT_PLAN.md` (lines 232, 320 and 361): when the check result is `unknown`, the proposal is saved as `pending` instead of nothing, and any error raised inside `compliance.check` is caught and treated as `unknown`. This closes both gaps found in P-38. The old test `test_t7_unknown_check_saves_nothing_and_keeps_approved_crew` checked the wrong behaviour and was replaced.
+
+| Test (`tests/test_crew.py`) | Checks | Result |
+|---|---|---|
+| `test_t7_missing_history_leaves_the_assignment_pending_and_keeps_approved_crew` | 503 with "try again", "pending", "not approved" and a Retry check button; Jordan saved as `pending` with no approver; Morgan's approved row unchanged; no duty period added; an `unknown` check row; one `ComplianceViolationDetected` row with outcome `pending: check could not run` | Pass |
+| `test_t7_retry_after_recovery_rechecks_the_pending_row` | After recovery, retrying approves the same row (version + 1) | Pass |
+| `test_t7_error_inside_the_check_is_unknown_not_a_500` | `compliance.check` raising gives 503 with no traceback and a pending row; approved crew kept | Pass |
+
+Full suite: **160 passed in 44.63 s**.
+
+## P-41 departure eligibility
 
 2026-12-05, Nicholas (Codex), PR #3. Amey found that Pat could select and rebook onto SC105 after its estimated departure. The fixed-clock tests exercise the alternatives page and submit Pat’s signed form.
 

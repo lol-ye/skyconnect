@@ -26,9 +26,18 @@ def parse_utc(value: str) -> datetime:
     return timestamp.astimezone(UTC)
 
 
-def duty_history(crew_id: int) -> list[DutyPeriod] | None:
+def duty_source(assignment_id: int) -> str:
+    """The duty_periods.source value for the duty an approved assignment adds."""
+    return f"assignment:{assignment_id}"
+
+
+def duty_history(
+    crew_id: int, exclude_assignment_id: int | None = None
+) -> list[DutyPeriod] | None:
     """Load UTC duty periods for the simplified compliance rules.
 
+    exclude_assignment_id leaves out the duty that assignment already added,
+    so re-checking an approved assignment doesn't overlap with itself.
     Requires a Flask app context. Return None if the crew member or a
     required table is missing.
     """
@@ -39,10 +48,16 @@ def duty_history(crew_id: int) -> list[DutyPeriod] | None:
         ).fetchone()
         if crew_member is None:
             return None
-        rows = connection.execute(
-            "SELECT duty_start, duty_end FROM duty_periods WHERE crew_id = ?",
-            (crew_id,),
-        ).fetchall()
+        if exclude_assignment_id is None:
+            rows = connection.execute(
+                "SELECT duty_start, duty_end FROM duty_periods WHERE crew_id = ?",
+                (crew_id,),
+            ).fetchall()
+        else:
+            rows = connection.execute(
+                "SELECT duty_start, duty_end FROM duty_periods WHERE crew_id = ? AND source <> ?",
+                (crew_id, duty_source(exclude_assignment_id)),
+            ).fetchall()
     except sqlite3.OperationalError as error:
         if "no such table" in str(error):
             return None

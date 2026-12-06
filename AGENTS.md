@@ -2,6 +2,25 @@
 
 Instructions for AI coding agents (Codex, Claude Code and others) working in this repo. Teammates: Konner Bowles, Nicholas Badilla, Amey Malhotra.
 
+## Team notices (agents: tell your teammate about any notice addressed to them at the start of the session)
+
+Newest first. Delete a notice once the teammate it's addressed to has acted on it.
+
+**2026-12-05 · From Konner · To Nicholas: T7 now passes, and the earlier T7 wording was wrong.** PR #5 is merged and its finding was right. P-40 changed the crew code to match the plan: when duty history is missing or the check errors, the proposal is **saved as pending** (not approved), with a 503 retry message and a Retry check button, and approved crew is untouched. An error inside the check is now `unknown` (503), not a 500. Ignore the "saves nothing / don't say stays pending" wording in the notice below; it was an AI mistake (AI-16). Konner has already set T7 to Pass in `docs/portfolio/08-testing.md` (your section 8 draft), using the P-40 entry in `docs/test_results.md`; check the wording. Demo step 5 now behaves as the plan describes.
+
+**2026-12-05 · From Konner · To Nicholas: section 8 can be finished.** The crew workflow is on `main` (P-33 to P-35). Pull first.
+- T9 and T10 now **pass**. Use the P-33, P-34 and P-35 entries in `docs/test_results.md`; the tests are in `tests/test_crew.py`.
+- The scheduler cases for T4 (unknown crew ID, empty override reason), T6 (a dispatcher's override attempt gets 403 and changes nothing) and T7 (missing duty history, check error) pass.
+- T5: `tests/test_crew_restart.py` drives the real crew routes and restarts in a separate process, so T5 no longer relies on the transaction fixture.
+- ~~T7 wording: saves nothing, not "stays pending".~~ Superseded by the notice above: it now stays pending.
+- Screenshots of the crew screens haven't been taken yet. Agree with Konner who takes them.
+
+**2026-12-05 · From Konner · To Amey: a function was added to `app/dispatch/api.py`.** `get_flight(flight_id)` is new and read-only. It returns one flight's schedule, or None. The crew module uses it to work out a pilot's duty window, because it may not read the `flights` table directly. Nothing existing changed. Keep it when editing that file, and announce it if you list the module interfaces.
+
+**2026-12-05 · From Konner · To everyone: new behaviour and checks.**
+- `run.ps1` and `run.sh` now reseed automatically when there are no flights today (UTC), so the demo is never empty. `-Reset` / `--reset` still force a fresh start. See `README.md`.
+- GitHub Actions runs `pytest` on Windows and Ubuntu on every push. Check that the run is green after you push.
+
 ## What this project is
 
 SkyConnect is the CSC431/ECE412 final group project: a working, AI-assisted prototype of a Smart Flight Operations Management System, plus a graded portfolio. **`PROJECT_PLAN.md` is the source of truth** for scope, ownership, schema, routes, tests and schedule. Read it before making changes, and don't contradict it without saying so.
@@ -10,7 +29,7 @@ SkyConnect is the CSC431/ECE412 final group project: a working, AI-assisted prot
 
 Setup is in `README.md` (Python 3.12 virtual environment in `.venv`).
 
-- One-step setup and start (Windows): `.\run.ps1` (add `-Reset` to reseed the database). The team is targeting Windows for now; a Mac `run.sh` is added before submission.
+- One-step setup and start (Windows): `.\run.ps1` (add `-Reset` to reseed the database). Mac/Linux: `./run.sh` (add `--reset`); it still needs a test on a real Mac before submission.
 - Reset and seed the database: `flask --app app reset-db`
 - Run the app: `flask --app app run`
 - Run the tests: `pytest` (run them before saying a change works)

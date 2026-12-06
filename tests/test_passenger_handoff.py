@@ -55,7 +55,7 @@ def exercise(database, flight_clock):
     app = create_app({"DATABASE": database, "DEV_LOGIN": False})
     with app.app_context():
         init_db(lambda db: seed_data(db, schedule_day=start.date()))
-        # T5 uses the real assignment table and bus while the scheduler UI is pending.
+        # T5 writes the real assignment table and bus directly; tests/test_crew_restart.py covers the scheduler routes.
         with events.transaction() as db:
             assignment = db.execute(
                 "INSERT INTO crew_assignments (crew_id, flight_id, assigned_role, assignment_start, "
