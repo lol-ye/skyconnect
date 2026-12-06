@@ -1,20 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Passenger inbox{% endblock %}
+{% block title %}{{ passenger_t('inbox') }}{% endblock %}
 {% block content %}
-  <h1>Passenger inbox</h1>
+  <h1>{{ passenger_t('inbox') }}</h1>
   {% if notices %}
     <ul>
       {% for notice in notices %}
         <li>
-          <p>{{ notice.message }}</p>
+          <p>{{ passenger_notice(notice.message) }}</p>
           <time datetime="{{ notice.created_at }}">{{ notice.created_at[:10] }} {{ notice.created_at[11:16] }} UTC</time>
           {% for booking_id in notice.booking_ids %}
-            <p><a href="{{ url_for('passenger.alternatives', booking_id=booking_id) }}">View alternative flights for booking {{ booking_id }}</a></p>
+            <p><a href="{{ url_for('passenger.alternatives', booking_id=booking_id) }}">{{ passenger_t('view_alternatives', booking_id=booking_id) }}</a></p>
           {% endfor %}
         </li>
       {% endfor %}
     </ul>
   {% else %}
-    <p>You have no flight notifications.</p>
+    <p>{{ passenger_t('no_notices') }}</p>
   {% endif %}
 {% endblock %}

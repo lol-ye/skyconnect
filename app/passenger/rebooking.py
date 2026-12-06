@@ -5,11 +5,13 @@ from flask import abort
 
 from .. import events
 from ..dispatch import api as dispatch
+from .i18n import translate
 
 
 class RebookingError(Exception):
-    def __init__(self, message, status):
-        super().__init__(message)
+    def __init__(self, message_key, status):
+        super().__init__(translate("en", message_key))
+        self.message_key = message_key
         self.status = status
 
 
@@ -31,16 +33,16 @@ def rebook(booking_id, passenger_id, target, version, request_id):
                 booking_id, target, "confirmed"
             ):
                 return dispatch.flight_number(target)
-            raise RebookingError("This request has already been used. Reload your alternatives.", 409)
+            raise RebookingError("request_used", 409)
 
         if booking["version"] != version or booking["status"] not in ("confirmed", "rebooked"):
-            raise RebookingError("Your booking changed. Reload your alternatives.", 409)
+            raise RebookingError("booking_changed", 409)
 
         original = booking["flight_id"]
         choices = dispatch.list_alternatives(original)
         flight = next((choice for choice in choices if choice["id"] == target), None)
         if flight is None:
-            raise RebookingError("This flight is no longer an available alternative.", 409)
+            raise RebookingError("flight_unavailable", 409)
 
         outcome = dispatch.reservation_rebook(booking_id, target, request_id)
         if outcome != "confirmed":
@@ -48,9 +50,9 @@ def rebook(booking_id, passenger_id, target, version, request_id):
                            actor_user_id=passenger_id, outcome=outcome, new_value={"to_flight_id": target})
             # Commit the failure audit without consuming the key for an outage retry.
             if outcome == "unavailable":
-                error = RebookingError("Reservation system unavailable. Your original booking is unchanged.", 503)
+                error = RebookingError("reservation_outage", 503)
             else:
-                error = RebookingError("The reservation system declined this request.", 409)
+                error = RebookingError("reservation_declined", 409)
         else:
             dispatch.transfer_seat(original, target)
             db.execute(
