@@ -1,34 +1,41 @@
 {% extends "base.html" %}
 {% block title %}Crew scheduling{% endblock %}
 {% block content %}
-  <h1>Crew scheduling</h1>
-  <p class="muted">Today's and upcoming flights (next 24 hours). All times are in UTC. Assignments are checked against three <strong>simplified</strong> Part 117 rules.</p>
-  {% if flights %}
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr><th scope="col">Flight</th><th scope="col">Route</th><th scope="col">Departure (UTC)</th><th scope="col">Status</th><th scope="col">Crew</th></tr>
-        </thead>
-        <tbody>
-          {% for flight in flights %}
-            <tr>
-              <th scope="row">{{ flight.flight_number }}</th>
-              <td>{{ flight.origin }} → {{ flight.destination }}</td>
-              <td><time datetime="{{ flight.est_dep }}">{{ flight.est_dep[:10] }} {{ flight.est_dep[11:16] }}</time></td>
-              <td>{{ flight.status | capitalize }}</td>
-              <td>
-                <a href="{{ url_for('crew.flight', flight_id=flight.id) }}">Assign crew</a>
-                {% set alerts = crew_alerts.get(flight.id, {}) %}
-                {% if alerts.get("blocked") %}<strong class="at-risk">Conflict</strong>{% endif %}
-                {% if alerts.get("pending") %}<strong class="at-risk">Needs re-check</strong>{% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p>No flights are scheduled today or in the next 24 hours.</p>
-  {% endif %}
-  <p><a href="{{ url_for('audit.home') }}">Audit log</a></p>
+  {% set flight_badges = {"scheduled": "neutral", "delayed": "warning", "cancelled": "danger"} %}
+  <header class="page-header">
+    <h1>Crew scheduling</h1>
+    <p class="subtitle">Today's and upcoming flights (next 24 hours). All times are in UTC. Assignments are checked against three <strong>simplified</strong> Part 117 rules.</p>
+  </header>
+  <div class="card">
+    {% if flights %}
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Flight</th><th scope="col">Route</th><th scope="col">Departure (UTC)</th><th scope="col">Status</th><th scope="col">Crew</th></tr>
+          </thead>
+          <tbody>
+            {% for flight in flights %}
+              <tr>
+                <th scope="row">{{ flight.flight_number }}</th>
+                <td>{{ flight.origin }} → {{ flight.destination }}</td>
+                <td><time datetime="{{ flight.est_dep }}">{{ flight.est_dep[:10] }} {{ flight.est_dep[11:16] }}</time></td>
+                <td><span class="badge badge-{{ flight_badges[flight.status] }}">{{ flight.status | capitalize }}</span></td>
+                <td>
+                  <div class="cell-stack">
+                    <a class="btn btn-secondary" href="{{ url_for('crew.flight', flight_id=flight.id) }}">Assign crew</a>
+                    {% set alerts = crew_alerts.get(flight.id, {}) %}
+                    {% if alerts.get("blocked") %}<span class="badge badge-danger">Conflict</span>{% endif %}
+                    {% if alerts.get("pending") %}<span class="badge badge-warning">Needs re-check</span>{% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>No flights are scheduled today or in the next 24 hours.</p>
+    {% endif %}
+  </div>
+  <p class="back-links"><a href="{{ url_for('audit.home') }}">Audit log</a></p>
 {% endblock %}
