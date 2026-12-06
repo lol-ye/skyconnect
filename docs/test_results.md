@@ -166,3 +166,9 @@ Konner ran `python -m pytest -q` in the pinned `.venv` on Windows 11. The first 
 | T6 (crew) | A dispatcher's override attempt gets 403 and changes nothing; a passenger gets 403 on crew pages; crew forms need a CSRF token | Pass |
 
 Mutation check: changing the override so an `unknown` result counts as a pass made `test_t7_check_error_blocks_override_and_logs_it` fail (1 failed, 23 passed). The code was restored afterwards.
+
+## P-34 Suggested replacement (Windows) · 2026-12-05
+
+`tests/test_crew.py` gained 5 tests: **29 passed**; full suite **130 passed in 46.87 s** (Windows 11, pinned `.venv`). With Jordan Lee blocked on SC205, the page suggests only Casey Vale (same role, passes the check), not Morgan Lane (captain) or Jordan; viewing the page writes nothing. A pilot who fails the check, or whose check is unknown, is not suggested, and nothing is suggested once another first officer is approved. Demo step 6 runs end to end: blocked assignment, override without a reason refused (400), override with a reason blocked (409), suggested pilot approved, and the audit log shows `ComplianceViolationDetected`, `OverrideBlocked` and `OverrideApplied` in order.
+
+Mutation check: suggesting pilots whose check is `unknown` made `test_unknown_check_is_never_suggested` fail (1 failed, 28 passed). The code was restored afterwards.

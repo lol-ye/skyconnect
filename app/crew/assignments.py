@@ -305,6 +305,13 @@ def flight_page(flight_id):
         latest_check[row["assignment_id"]] = row
     crew = conn.execute("SELECT id, name, role FROM crew_members ORDER BY role, name").fetchall()
     start, end = duty_window(flight)
+    suggestions = {}
+    if flight["status"] != "cancelled":
+        for assignment in assignments:
+            if assignment["status"] == "blocked":
+                suggestions[assignment["id"]] = suggest_replacements(
+                    crew, assignments, assignment, start, end
+                )
     return {
         "flight": flight,
         "duty_start": start,
@@ -312,4 +319,26 @@ def flight_page(flight_id):
         "assignments": assignments,
         "latest_check": latest_check,
         "crew": crew,
+        "suggestions": suggestions,
     }
+
+
+def suggest_replacements(crew, assignments, blocked, start, end):
+    """Pilots who could replace a blocked assignment and pass the check right now.
+
+    Same role, not already approved on this flight, and only while no other
+    pilot holds that role on the flight. Only a "pass" is suggested: "fail" and
+    "unknown" never are. The checks read data only; the replacement itself still
+    goes through override(), which checks again before approving.
+    """
+    approved = [a for a in assignments if a["status"] == "approved"]
+    if any(a["assigned_role"] == blocked["assigned_role"] for a in approved):
+        return []
+    taken = {a["crew_id"] for a in approved} | {blocked["crew_id"]}
+    return [
+        member
+        for member in crew
+        if member["role"] == blocked["assigned_role"]
+        and member["id"] not in taken
+        and compliance.check(member["id"], start, end).passed
+    ]

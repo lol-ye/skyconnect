@@ -354,3 +354,77 @@ def test_t6_passenger_gets_403_on_scheduler_pages(seeded, client):
 def test_crew_forms_require_csrf(seeded, scheduler):
     assert scheduler.post(f"/crew/flights/{SC205}/assignments", data={"crew_id": CASEY}).status_code == 400
     assert assignments(seeded) == []
+
+
+# --- Suggested compliant replacement (REQ-CM-001, demo step 6) --------------
+
+
+def suggestion_names(response):
+    page = response.get_data(as_text=True)
+    return [name for name in ("Jordan Lee", "Casey Vale", "Morgan Lane") if f"Replace with {name}" in page]
+
+
+def test_blocked_assignment_suggests_only_compliant_pilots_of_the_same_role(seeded, scheduler):
+    blocked_jordan(seeded, scheduler)
+    before = snapshot(seeded)
+    page = scheduler.get(f"/crew/flights/{SC205}")
+    assert b"Suggested compliant first officer" in page.data
+    assert suggestion_names(page) == ["Casey Vale"]
+    assert snapshot(seeded) == before  # suggesting writes nothing
+
+
+def test_a_pilot_who_fails_the_check_is_not_suggested(seeded, scheduler):
+    blocked_jordan(seeded, scheduler)
+    with seeded.app_context():
+        with events.transaction() as conn:
+            flight = conn.execute("SELECT sched_dep, sched_arr FROM flights WHERE id = ?", (SC205,)).fetchone()
+            conn.execute(
+                "INSERT INTO duty_periods (crew_id, duty_start, duty_end, source) VALUES (?, ?, ?, ?)",
+                (CASEY, flight["sched_dep"], flight["sched_arr"], "test"),
+            )
+    page = scheduler.get(f"/crew/flights/{SC205}")
+    assert suggestion_names(page) == []
+    assert b"No other first officer passes the check right now" in page.data
+
+
+def test_unknown_check_is_never_suggested(seeded, scheduler, monkeypatch):
+    blocked_jordan(seeded, scheduler)
+    monkeypatch.setattr("app.crew.api.duty_history", lambda crew_id, **kwargs: None)
+    page = scheduler.get(f"/crew/flights/{SC205}")
+    assert page.status_code == 200
+    assert suggestion_names(page) == []
+
+
+def test_no_suggestion_once_the_role_is_filled(seeded, scheduler):
+    blocked_jordan(seeded, scheduler)
+    assert assign(scheduler, CASEY).status_code == 302
+    assert suggestion_names(scheduler.get(f"/crew/flights/{SC205}")) == []
+
+
+def test_demo_step_6_end_to_end(seeded, scheduler):
+    """Assign Jordan (blocked), override without and with a reason, then pick the suggestion."""
+    response = assign(scheduler, JORDAN)
+    assert response.status_code == 409 and compliance.RULE_REST.encode() in response.data
+    [row] = assignments(seeded)
+
+    assert override(scheduler, row["id"], JORDAN, "", row["version"]).status_code == 400
+    assert override(scheduler, row["id"], JORDAN, "Crew shortage", row["version"]).status_code == 409
+
+    page = scheduler.get(f"/crew/flights/{SC205}")
+    assert suggestion_names(page) == ["Casey Vale"]
+    picked = override(scheduler, row["id"], CASEY, "Use the suggested rested pilot", row["version"])
+    assert picked.status_code == 302
+
+    [after] = assignments(seeded)
+    assert (after["crew_id"], after["status"]) == (CASEY, "approved")
+    with seeded.app_context():
+        steps = [tuple(r) for r in get_db().execute(
+            "SELECT type, outcome FROM event_history WHERE entity = 'crew_assignment' ORDER BY id")]
+    assert steps == [
+        ("ComplianceViolationDetected", f"blocked: {compliance.RULE_REST}"),
+        ("OverrideBlocked", f"blocked: {compliance.RULE_REST}"),
+        ("OverrideApplied", "approved"),
+    ]
+    audit_page = scheduler.get("/audit/").get_data(as_text=True)
+    for event_type in ("ComplianceViolationDetected", "OverrideBlocked", "OverrideApplied"):
+        assert event_type in audit_page

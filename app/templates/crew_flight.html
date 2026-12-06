@@ -34,6 +34,25 @@
                 {% else %}—{% endif %}
               </td>
               <td>
+                {% if a.status == "blocked" %}
+                  {% set suggested = suggestions.get(a.id, []) %}
+                  {% if suggested %}
+                    <p><strong>Suggested compliant {{ role_labels[a.assigned_role] }}:</strong> passes all three simplified rules now.</p>
+                    {% for member in suggested %}
+                      <form class="delay-form suggestion" method="post" action="{{ url_for('crew.override_assignment', assignment_id=a.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="version" value="{{ a.version }}">
+                        <input type="hidden" name="crew_id" value="{{ member.id }}">
+                        <label>Reason
+                          <input name="reason" required>
+                        </label>
+                        <button type="submit">Replace with {{ member.name }}</button>
+                      </form>
+                    {% endfor %}
+                  {% else %}
+                    <p class="muted">No other {{ role_labels[a.assigned_role] }} passes the check right now.</p>
+                  {% endif %}
+                {% endif %}
                 <form class="delay-form" method="post" action="{{ url_for('crew.override_assignment', assignment_id=a.id) }}">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <input type="hidden" name="version" value="{{ a.version }}">
