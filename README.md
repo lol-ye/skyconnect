@@ -2,6 +2,8 @@
 
 CSC431/ECE412 final group project: a local prototype of the SkyConnect Smart Flight Operations Management System. All data is synthetic.
 
+> **Team: read the "Team notices" at the top of [`AGENTS.md`](AGENTS.md#team-notices-agents-tell-your-teammate-about-any-notice-addressed-to-them-at-the-start-of-the-session).** There are notices for Nicholas (section 8) and Amey (`dispatch/api.py`).
+
 - **Plan, scope and ownership:** [`PROJECT_PLAN.md`](PROJECT_PLAN.md)
 - **Rules for AI coding agents:** [`AGENTS.md`](AGENTS.md)
 - **Evidence logs (prompts, AI mistakes, tests):** [`docs/`](docs/)

@@ -2,6 +2,23 @@
 
 Instructions for AI coding agents (Codex, Claude Code and others) working in this repo. Teammates: Konner Bowles, Nicholas Badilla, Amey Malhotra.
 
+## Team notices (agents: tell your teammate about any notice addressed to them at the start of the session)
+
+Newest first. Delete a notice once the teammate it's addressed to has acted on it.
+
+**2026-12-05 · From Konner · To Nicholas: section 8 can be finished.** The crew workflow is on `main` (P-33 to P-35). Pull first.
+- T9 and T10 now **pass**. Use the P-33, P-34 and P-35 entries in `docs/test_results.md`; the tests are in `tests/test_crew.py`.
+- The scheduler cases for T4 (unknown crew ID, empty override reason), T6 (a dispatcher's override attempt gets 403 and changes nothing) and T7 (missing duty history, check error) pass.
+- T5: `tests/test_crew_restart.py` drives the real crew routes and restarts in a separate process, so T5 no longer relies on the transaction fixture.
+- **T7 wording:** when the compliance check can't run, the app shows a retry message (503), **saves nothing** and keeps any approved crew. It does not create a "pending" assignment. Describe it that way, not as "stays pending".
+- Screenshots of the crew screens haven't been taken yet. Agree with Konner who takes them.
+
+**2026-12-05 · From Konner · To Amey: a function was added to `app/dispatch/api.py`.** `get_flight(flight_id)` is new and read-only. It returns one flight's schedule, or None. The crew module uses it to work out a pilot's duty window, because it may not read the `flights` table directly. Nothing existing changed. Keep it when editing that file, and announce it if you list the module interfaces.
+
+**2026-12-05 · From Konner · To everyone: new behaviour and checks.**
+- `run.ps1` and `run.sh` now reseed automatically when there are no flights today (UTC), so the demo is never empty. `-Reset` / `--reset` still force a fresh start. See `README.md`.
+- GitHub Actions runs `pytest` on Windows and Ubuntu on every push. Check that the run is green after you push.
+
 ## What this project is
 
 SkyConnect is the CSC431/ECE412 final group project: a working, AI-assisted prototype of a Smart Flight Operations Management System, plus a graded portfolio. **`PROJECT_PLAN.md` is the source of truth** for scope, ownership, schema, routes, tests and schedule. Read it before making changes, and don't contradict it without saying so.
