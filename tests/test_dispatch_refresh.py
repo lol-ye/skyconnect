@@ -119,6 +119,24 @@ def test_t8_fresh_dashboard_shows_estimated_time_in_flights_region(seeded, dispa
     assert departure_cells(dashboard_html(dispatcher)) == [scheduled, scheduled[:-5] + "12:37"]
 
 
+def test_on_time_flights_show_a_green_on_time_badge(seeded, dispatcher):
+    def status_cell(html):
+        row = re.search(r'<th scope="row">SC101</th>(.*?)</tr>', html, re.DOTALL)
+        assert row is not None
+        return row[1]
+
+    cell = status_cell(dashboard_html(dispatcher))
+    assert '<span class="badge badge-success">On Time</span>' in cell
+    assert "Scheduled</span>" not in cell
+
+    with seeded.app_context():
+        record_delay(101, 30, "Synthetic weather delay", 9002)
+
+    cell = status_cell(dashboard_html(dispatcher))
+    assert '<span class="badge badge-warning">Delayed</span>' in cell
+    assert "On Time" not in cell
+
+
 def test_fresh_dashboard_shows_reservation_state_in_outage_region(seeded, dispatcher):
     with seeded.app_context():
         set_reservation_outage(True)

@@ -305,3 +305,12 @@ Not covered in the browser: a failing or unknown re-check (it needs duty data th
 | All three merged, plus the AI-21 CSS fix | — | **201 passed in 87.25 s** | Pass |
 
 Visual check: `node scripts/take_screenshots.mjs` walked the whole demo (login, wrong password, invalid and valid delay, inbox, alternatives, confirmation, 403, 404, Spanish, outage, crew blocked, override without and with reason, compliant replacement, audit log) on a throwaway database before and after the change. Every step still worked, so no form or field was broken. The after screenshots showed mid-word line breaks in badges and the audit log (AI-21), which were fixed and retaken.
+
+## P-47 · "On Time" label on the dispatcher dashboard
+
+| Run | Result | Status |
+|---|---|---|
+| `tests/test_dispatch_refresh.py` with the new `test_on_time_flights_show_a_green_on_time_badge` | 7 passed | Pass |
+| Full suite | **202 passed in 90.81 s** | Pass |
+
+Screenshots in `docs/screenshots/ui-after/` retaken: SC105 and SC205 show a green "On Time" badge, and SC101 shows "Delayed" and "At risk" after the delay.

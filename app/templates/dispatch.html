@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Dispatcher dashboard{% endblock %}
 {% block content %}
-  {% set flight_badges = {"scheduled": "neutral", "delayed": "warning", "cancelled": "danger"} %}
+  {% set flight_badges = {"scheduled": "success", "delayed": "warning", "cancelled": "danger"} %}
+  {% set flight_labels = {"scheduled": "On Time"} %}
   <header class="page-header">
     <h1>Today's and upcoming flights</h1>
     <p class="subtitle">All departure times are in UTC.</p>
@@ -29,7 +30,7 @@
                     <td>{{ format_time(flight.est_dep) }}</td>
                     <td>
                       <div class="cell-stack">
-                        <span class="badge badge-{{ flight_badges[flight.status] }}">{{ flight.status | capitalize }}</span>
+                        <span class="badge badge-{{ flight_badges[flight.status] }}">{{ flight_labels.get(flight.status, flight.status | capitalize) }}</span>
                         {% if flight.status == "delayed" %}<span class="badge badge-danger">At risk</span>{% endif %}
                       </div>
                     </td>
