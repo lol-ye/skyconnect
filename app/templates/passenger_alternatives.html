@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Alternative flights{% endblock %}
+{% block content %}
+  <h1>Alternative flights for booking {{ booking_id }}</h1>
+  {% if flights %}
+    <table>
+      <thead><tr><th>Flight</th><th>Departure (UTC)</th><th>Available seats</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for flight in flights %}
+          <tr>
+            <td>{{ flight.flight_number }}</td>
+            <td><time datetime="{{ flight.est_dep }}">{{ flight.est_dep[:10] }} {{ flight.est_dep[11:16] }}</time></td>
+            <td>{{ flight.seats_available }}</td>
+            <td>
+              <form method="post" action="{{ url_for('passenger.rebook', booking_id=booking_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="request_id" value="{{ request_id }}">
+                <input type="hidden" name="version" value="{{ version }}">
+                <input type="hidden" name="to_flight_id" value="{{ flight.id }}">
+                <button type="submit">Rebook</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No alternative flights are available for this booking.</p>
+  {% endif %}
+  <p><a href="{{ url_for('passenger.home') }}">Back to inbox</a></p>
+{% endblock %}

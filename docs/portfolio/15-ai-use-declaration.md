@@ -17,3 +17,11 @@ AI tools assisted planning, source-code and test generation, debugging, diagrams
 The latest recorded full suite contains **85 passing tests**, including 11 identity/dispatch cases; those figures are not additive. P-18’s earlier 83-test run used copied dependencies, while P-19 installed applicable pins and recorded the 85-test result separately. Passenger notification, rebooking and passenger-facing outage behavior remain pending verification. No penetration test, production security certification, request-performance result or completed end-to-end passenger acceptance is claimed.
 
 Before submission, each teammate must confirm the listed tools/model labels and contributions, disclose any additional AI tools actually used, and review the final wording. The four proposed screenshots in section 7 still need authentic evidence. Amey’s section 14 reflection is an AI-assisted draft for personal review. No teammate endorsement, instructor approval or signature is implied by this declaration.
+
+## December 5 addendum for individual confirmation
+
+| AI tool | How it was used | Major output | Limitation/problem | How we verified it |
+|---|---|---|---|---|
+| Codex (GPT-6), Nicholas’s passenger and portfolio sessions | Generated passenger workflow, benchmark and test code, combined the two branches, and drafted sections 3, 5 (passenger), 8, 9 and 13, a reflection and review notes | Notifications, alternatives, atomic rebooking, T3/T5/T8 evidence and portfolio drafts | The earlier T5 summary overstated rollback evidence. The scheduler UI and graded feedback still need human inputs. | Failure injection, two T8 runs, real browser forms, a separate app process and full regression suite. Each owner still needs to check attribution and personal wording. |
+
+See [section 8](08-testing.md) for the combined results after Amey’s December 3 snapshot.

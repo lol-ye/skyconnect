@@ -13,10 +13,15 @@ Required columns: AI Tool | How It Was Used | Major Output | Limitation/Problem 
 | Codex CLI (GPT-6.2-Sol), two agents in parallel | Agent A implemented the simplified Part 117 check; Agent B wrote its tests from the same spec without seeing the code | `app/compliance/api.py`, `app/crew/api.py`, `tests/test_compliance.py` | Needed a precise shared spec; Claude's first launch of the agents failed silently (AI-07) | Independent tests passed against the implementation (63/63); Claude reviewed the code and mutation-tested each boundary |
 | Claude Docs | Hosted the first draft of Claude's plan for sharing | Shared planning doc | Now out of date; `PROJECT_PLAN.md` is the source of truth | — |
 | Codex (GPT-6) | Implemented the database portion with Nicholas | Shared schema, seed, CLI reset and database tests | AI-10 and AI-11 | Disposable CLI resets, foreign key and normalized dump comparison, crew checks and full pytest suite |
+| Codex (GPT-6) | Implemented Nicholas’s passenger inbox (P-18) | FlightDelayed subscriber, role-protected inbox and tests | Dispatch still has a placeholder route | Published a simulated delay using the documented payload and verified delivery and session isolation with the synthetic seed. |
 
 Add each teammate's tools as they start using them.
 
 ## Decisions and design changes (sections 4 and 6)
+
+- **2026-12-04 (P-26)** Codex integrated Nicholas’s passenger form with Amey’s published simulator. Dispatch exposes the seat transfer to the passenger transaction. That transaction owns the booking change, request record and audit. Confirmed requests replay their receipt. An outage records a failure and permits retry with the same key. Verified with signed passenger form posts and seeded SQLite data. The delay fixture publishes the event directly.
+
+- **2026-12-04 (P-25)** Nicholas approved a local proposal for Amey to review. Dispatch owns the read-only `list_alternatives(flight_id)` lookup and returns flight ID, public number, estimated departure in UTC and available seats. Eligibility follows the seeded example in `tests/test_database.py` and uses the original scheduled departure as its time baseline. Codex verified the notice-to-alternatives page using a synthetic delay and compared database dumps across the GET requests.
 
 - **2026-12-03 (P-16)** Demo times follow the reset day in UTC. Initial user IDs match the development sign-in sessions. Passwords use fresh Werkzeug salts. Schema replacement and seeding roll back together if either fails.
 
@@ -107,3 +112,18 @@ Following the user’s “try again”, `git push -u origin amey/identity-dispat
 ### P-23 Main integration (2026-12-03)
 
 The user explicitly requested “just merge it to main”. Remote main remained ce9675e after refresh. The full pinned-dependency suite passed 85 tests in 4.02s before integration. Updated local main with `git pull --ff-only origin main`, then `git merge --ff-only amey/identity-dispatch` included all published code, tests, evidence and portfolio drafts without conflicts. Main is the authorized publication target for this session; earlier branch-only statements describe historical sessions. Passenger notification, rebooking and passenger-facing outage verification, actual instructor feedback and authentic prompt screenshots remain outstanding.
+
+## P-30 portfolio review
+
+Nicholas’s assigned review of Amey’s December 3 drafts, checked against the combined checkout on December 5. The drafts retain their dated run history. The following conclusions update the handoff for compilation.
+
+| Section | Review finding | Action before final PDF |
+|---|---|---|
+| 7 · AI process | Ten selected prompts meet the 8–12 range. The two historical P-18 entries have different authors and exact-prompt files. Login templates support the UI example. Four figures are proposed, with no authentic captures attached. | Label P-18 by author. Each person supplies an original prompt/output capture; select one genuine before/after correction. Date the 85-test baseline and cite section 8 for later results. |
+| 10 · Backlog | PB-01–15 each have a sprint and estimate. The four allocations reconcile to 230, 300, 320 and 280 hours. PB-08, passenger outage handling and T8 now have direct evidence. | Update the December 3 delivery paragraph for T3/T5/T7/T8. Crew acceptance, CI and wireframe evidence still need owners’ confirmation. |
+| 11 · Timeline | Four three-week sprints cover Jan 4–Mar 26, 2027. Their hour totals match the backlog. Actual course dates are outstanding. | Keep the professional scenario dates labelled as assumptions. Konner should supply the real submission and demo dates and crew milestone evidence. |
+| 12 · Budget | 840 developer hours plus 290 tester hours gives 1,130 hours. At $100/hour, labor is $113,000, overhead is $33,900 and tools are $480, totaling $147,380. Sprint 4 allocates 130 hours to one tester across three weeks (43.3 h/week). | Confirm the tool allowance and peak capacity or redistribute those hours. |
+| 14 · Lessons | Amey’s paragraph traces to his redirect and branch checks. Nicholas’s draft now covers the restart and two recipient fixtures. | Nicholas and Amey review their own wording. Konner supplies his own paragraph. |
+| 15 · Declaration | The recorded tools, outputs, limitations and verification methods correspond to the prompt/issue logs. The December 5 addendum covers passenger code, benchmarking, integration and portfolio drafting. | Each person confirms tool/model labels, any additional uses and final wording. |
+
+The section 4.6 ERD link resolves to the editable Mermaid source. Check figure labels again at final PDF page size. The passenger/database slice for section 5 and updated sections 3, 8, 9 and 13 are indexed in the [portfolio](portfolio/README.md).

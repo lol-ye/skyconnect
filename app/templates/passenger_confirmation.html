@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Rebooking confirmed{% endblock %}
+{% block content %}
+  <h1>Rebooking confirmed</h1>
+  <p>Booking {{ booking_id }} was rebooked onto {{ flight_number }}.</p>
+  <p><a href="{{ url_for('passenger.home') }}">Back to inbox</a></p>
+{% endblock %}

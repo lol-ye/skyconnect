@@ -8,12 +8,12 @@ Fill in from real runs only. Keep failures together with how they were fixed.
 |---|---|---|---|---|
 | T1 Successful login | REQ-SC-005 | Correct credentials take each seeded user to their role's home page with a valid session | Real login and logout succeed for all three seeded roles. | Pass |
 | T2 Invalid login and lockout | NFR-SEC-002 | Generic error; 5 failures lock the account for 15 min; only a password hash stored | Generic response for unknown users, wrong passwords and locked accounts. Five failures lock the account for 15 minutes, failures are audited, and expiry restores access. | Pass |
-| T3 Delay → notification → rebook | REQ-PP-001, REQ-PP-002, REQ-DM-001 | Every passenger on the delayed flight is notified; rebooking confirmed and shown | Dispatcher update and published event verified. Passenger notification and rebooking await integration. | Partial |
+| T3 Delay → notification → rebook | REQ-PP-001, REQ-PP-002, REQ-DM-001 | Every passenger on the delayed flight is notified; rebooking confirmed and shown | On combined revision 9554476, Dana submitted the 180-minute SC101 delay in Chrome. Ari and Pat each saw the notice. Pat selected SC105, used Amey’s simulator and saw the booking 1 confirmation. SC101 and SC105 ended at 39 available seats each. The earlier P-26 run used a simulated initial delay. | Pass |
 | T4 Invalid input | Validation | Each invalid input gets a clear error; database unchanged | Dispatch rejects negative, fractional or overflowing minutes, a blank reason, a past flight date and unknown flight IDs. The schedule and audit remain unchanged. Crew cases remain open. | Partial |
-| T5 Database transaction | REQ-CM-006, REQ-PP-002, AD-08 | Injected failures roll back both writes; duplicates processed once; data survives restart | Partial: the original bus test rolls back an event. P-16 also injects failure between a real assignment insert and its audit, retries once and verifies persistence through a new connection. End-to-end rebooking and application restart cases remain. | — |
-| T6 Authorization restriction | REQ-SC-005 | Wrong role gets 403; another user's record gets 404 | Role checks and signed-out redirects pass. A real passenger session cannot record a delay or toggle the outage. Invalid CSRF requests fail. Booking ownership and crew override cases await integration. | Partial |
-| T7 Failure condition | REQ-FS-005, AD-03, AD-04 | Friendly message, nothing changed, failure logged; unknown Part 117 result keeps the assignment pending | The simulator returns unavailable during the outage and confirmed after recovery. It leaves the booking unchanged. Passenger-facing failure handling and crew integration remain open. | Partial |
-| T8 Performance | NFR-PER-001, NFR-PER-003 | Notice within 90 s; 95% of requests within 3 s | Not run yet | — |
+| T5 Database transaction | REQ-CM-006, REQ-PP-002, AD-08 | Injected failures roll back both writes; duplicates processed once; data survives restart | Assignment/audit failure rolled back and retry committed once. Seat/booking failure rolled back, a full flight was rejected and a repeated request consumed one seat. A second app process reopened the same database and recovered the approved SC205 assignment, both bookings, 39/39 seats, one confirmed request and identical audit rows. | Pass |
+| T6 Authorization restriction | REQ-SC-005 | Wrong role gets 403; another user's record gets 404 | Role checks, redirects, dispatch CSRF checks and 404 for another passenger’s booking passed. A dispatcher-to-override 403 and unchanged state await the override route. | Partial |
+| T7 Failure condition | REQ-FS-005, AD-03, AD-04 | Friendly message, nothing changed, failure logged; unknown Part 117 result keeps the assignment pending | A friendly 503 preserved the booking and seats, logged the outage and allowed retry. The scheduler pending/retry path with approved crew unchanged awaits integration. | Partial |
+| T8 Performance | NFR-PER-001, NFR-PER-003 | Notice within 90 s; 95% of requests within 3 s | Latest run (P-28): both SC101 notices visible within 1.23 ms. All 200 sequential requests finished within 3 s, slowest 5.88 ms. Both dated runs appear below. | Pass (local workload) |
 | T9 Part 117 boundaries | REQ-CM-002, NFR-COM-001 | Below / at / above each limit | Rule level: every boundary in the plan's T9 table behaves as expected (9 h 59 min rest fails, 10 h 00 passes; 13 h 00 duty passes, 13 h 01 fails; 1-minute overlap fails, touching doesn't; midnight crossing and UTC−5 input correct; missing history is "unknown"). Not yet wired to the scheduler's assignment page | Pass (rule level) |
 | T10 Illegal override blocked | REQ-CM-006, NFR-SAF-001 | No-reason override refused; illegal one blocked and logged; legal one approved and logged | Not run yet | — |
 
@@ -29,9 +29,35 @@ Fill in from real runs only. Keep failures together with how they were fixed.
 | 2026-12-03 | Nicholas (Codex) | P-16 targeted double-reset test below | 1 failed, then 1 passed | Missing Flask application context fixed (AI-10). Compared full dumps with password hashes normalized after verifying each password. |
 | 2026-12-03 | Nicholas (Codex) | P-16 disposable CLI verification below | Both resets succeeded | Both queries returned Pat Rivera, confirmed booking 1, SC101 MIA–ATL, alternative SC105 with 40 seats. |
 | 2026-12-03 | Nicholas (Codex) | `.venv/bin/python -m pytest -q` | 74 passed | Includes three new database tests. |
+| 2026-12-03 | Nicholas (Codex) | `.venv/bin/python -m pytest -q` on `nick-passenger-inbox` | 77 passed on both runs | Added three passenger tests for T3 delivery and T6 privacy. Refined the negative control so Ari has no SC101 booking. Disposable manual check returned Pat 1, Ari 0. |
+| 2026-12-04 | Nicholas (Codex) | `.venv/bin/python -m pytest -q` on `nick-passenger-inbox` | 85 passed on both runs | Simulated SC101 delay, real SQLite lookup and passenger page. SC105 at 14:00 UTC had 40 seats. Complete database dumps matched before and after viewing. Six empty-result cases and booking access checks passed. |
+| 2026-12-04 | Nicholas (Codex) | `.venv/bin/python -m pytest -q` on `nick-passenger-inbox` | 89 passed | P-26 used Amey’s published reservation simulator and a simulated initial SC101 delay. Pat moved to SC105 with 39 seats on each flight. Replay preserved both counts. A fresh outage left Pat on SC101 with 38 and 40 seats respectively. Injecting a booking write failure rolled back the seat transfer. |
+| 2026-12-05 | Nicholas (Codex) | P-28, `.venv/bin/python -m pytest -q` | 89 passed in 18.02 s | Rechecked the passenger branch at `631871e`. |
+| 2026-12-05 | Nicholas (Codex) | P-29, `.venv/bin/python -m pytest -q` | 89 passed in 5.93 s | Pre-push regression suite. T8 timings below come from the separate benchmark runs. |
 | 2026-12-03 | Konner (Claude Code) | `.venv\Scripts\python.exe -m pytest -q` | 74 passed | After pulling P-16 onto `main` on Windows; confirms Nicholas's database changes pass on Windows too. |
 | 2026-12-03 | Amey (Codex) | `python3.12 -m pytest -q` | 83 passed | Nine new identity and dispatch test cases. Python 3.12 used local dependency copies because direct package installation was unavailable. Several supporting dependency versions differ from the lock file. |
 | 2026-12-03 | Konner (Claude Code) | `.venv\Scripts\python.exe -m pytest -q` | 85 passed | After pulling Amey's identity and dispatch work (`369c79a`) onto `main` on Windows, using the pinned `.venv`. |
+
+### T8 workload and recipients
+
+Both runs used branch `nick-passenger-inbox` at `631871e`. Run from the repository root with `.venv/bin/python -m scripts.t8_performance`. The script creates a temporary seeded SQLite database and an ephemeral loopback HTTP server, then closes both.
+
+The T8 row for NFR-PER-001 and NFR-PER-003 reads “A notice is created within 90 s of the delay being recorded. 95% of 200 scripted requests are answered within 3 s.” [Project plan](../PROJECT_PLAN.md)
+
+The T8 script starts with the standard seed. Pat Rivera (booking 1) and Ari Vale (booking 2) both had confirmed bookings on SC101. After the simulated SC101 delay committed, the subscriber selected each distinct passenger with a confirmed or rebooked booking on that flight. The benchmark read exactly two committed notices, for Pat (9001) and Ari (9004). The separate P-18 privacy test moved Ari to SC105 before publishing the delay. [Seed](../app/seed.py) · [Subscriber](../app/passenger/notifications.py) · [Privacy test](../tests/test_passenger.py)
+
+#### 2026-12-04 · P-27
+
+| Measurement | Method | Result | Verdict |
+|---|---|---|---|
+| Notice creation | Simulated a 180-minute SC101 delay and published its event in one transaction. Used a monotonic timer from before the delay write until a separate SQLite connection read the committed notices for both Pat and Ari. This bounds the creation time for both notices. | 2/2 recipients, both within 0.001287 s | Pass |
+| Standard request response | One signed-in passenger, 100 alternating pairs of inbox and alternatives GETs. Sequential, fresh loopback HTTP connections. Timed through receipt of the full body, checking HTTP 200 and expected content. Seed and session setup excluded. | 200/200 (100%) within 3 s. Nearest-rank p95 0.001554 s. Maximum 0.006476 s. | Pass |
+
+The team specified the thresholds and total request count. The endpoint mix, concurrency of one, and local server are choices for this run.
+
+#### 2026-12-05 · P-28
+
+P-28 repeated the same workload on 2026-12-05. The sandbox blocked the first run when the HTTP server tried to bind. The full rerun with loopback permission passed both targets. Both notices were visible within **1.23 ms** (0.001228 s). **200/200 sequential requests** returned the expected content within 3 seconds. The slowest request took **5.88 ms** (0.005875 s), and the nearest-rank p95 was 0.001128 s.
 
 ### P-16 verification commands
 
@@ -48,7 +74,6 @@ done
 .venv/bin/python -m pytest -q -s tests/test_database.py::test_two_resets_restore_demo
 .venv/bin/python -m pytest -q
 ```
-
 
 ## P-19 Original-clone verification (2026-12-03)
 
@@ -109,3 +134,17 @@ P-21 publication outcome: GitHub rejected the branch push because the active acc
 ## P-23 Main integration check (2026-12-03)
 
 Before merging into main, refreshed origin and ran `.venv/bin/python -m pytest -q` in the original clone using the existing Python 3.12.13 environment and pinned dependencies: **85 passed in 4.02s**. Remote main was ce9675e, already an ancestor of the tested branch, so the integration was a conflict-free fast-forward with no application changes. Only merge authorization/evidence notes were added afterward. Passenger notification, rebooking and passenger-facing outage behavior remain pending verification.
+
+## P-30 combined acceptance and restart · 2026-12-05
+
+Nicholas combined passenger commit `b31390f` with team main `fd8cbd3` in an isolated worktree and retained the local section 8 draft. The Chrome run used [9554476](https://github.com/lol-ye/skyconnect/commit/9554476b888f685f2368f9c7c483e9c986e7215d). The repeatable test is at [0bf9d9e](https://github.com/lol-ye/skyconnect/commit/0bf9d9ef996e951be1a85f0f64b48631c9fcc326). The application code is identical in those revisions. Each run seeded a separate disposable database. The Chrome harness first timed out during startup. Relaunching with a longer startup allowance completed the walkthrough.
+
+| Check | Expected | Actual | Status |
+|---|---|---|---|
+| T3 dispatcher to passengers | The submitted 180-minute SC101 delay appears on the dashboard and in both booked passengers’ inboxes. | In headless Chrome, Dana signed in through the login form and submitted SC101’s rendered delay form. The dashboard showed “At risk”. Ari and Pat each signed in and saw the 180-minute notice. The repeatable forms test checked the recipient IDs 9001 and 9004 on flight 101. | Pass |
+| T3 rebooking | Pat sees the SC105 confirmation. Available seats change from 38/40 to 39/39 on SC101/SC105. | Pat followed booking 1’s alternatives link, chose SC105 and submitted the form to Amey’s available reservation simulator. Chrome displayed “Booking 1 was rebooked onto SC105.” SQLite returned SC101 = 39 and SC105 = 39. | Pass |
+| T5 process restart | Assignment, booking, seat counts, confirmed request and audit survive shutdown and restart together. | The writer seeded once, inserted crew 2’s approved first-officer assignment on SC205 and published its audit in one transaction, then exercised the dispatcher and passenger forms. After the writer exited, a new Python process started the Flask app on the same file without reset. It read assignment 1, Pat’s booking 1 on SC105 (rebooked, v2), Ari’s booking 2 on SC101 (confirmed, v1), 39/39 seats and one confirmed 101→105 request. Every column of every audit row matched the pre-shutdown snapshot, including the assignment approval, delay, two notifications and rebooking confirmation. | Pass |
+
+The assignment write uses the T5 transaction fixture because the scheduler route is still a placeholder. The earlier assignment failure/retry, seat rollback, full-flight rejection and duplicate request tests also ran in the combined suite. To repeat, run `python -m pytest -q tests/test_passenger_handoff.py` and `python -m pytest -q` in the project environment.
+
+Full-suite runs on December 5: 101 passed in 37.16 s during integration. After simplifying the test’s subprocess launcher, the committed test revision `0bf9d9e` passed all 101 in 15.88 s. Both used Python 3.12 and the project virtual environment.
