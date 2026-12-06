@@ -123,5 +123,14 @@ class SeatTransferConflict(Exception):
     """The caller must roll back the seat transfer."""
 
 
+def get_flight(flight_id):
+    """Read one flight's schedule, or None. Added for the crew module (P-33, Konner)."""
+    return get_db().execute(
+        "SELECT id, flight_number, origin, destination, sched_dep, sched_arr, est_dep, status "
+        "FROM flights WHERE id = ?",
+        (flight_id,),
+    ).fetchone()
+
+
 def flight_number(flight_id):
     return get_db().execute("SELECT flight_number FROM flights WHERE id = ?", (flight_id,)).fetchone()[0]

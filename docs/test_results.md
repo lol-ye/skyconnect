@@ -152,3 +152,17 @@ Full-suite runs on December 5: 101 passed in 37.16 s during integration. After s
 ## P-31 PR #3 merge check (Windows) · 2026-12-05
 
 Konner ran `python -m pytest -q` in the pinned `.venv` on Windows 11 three times: on the PR branch `nick-passenger-inbox` at `34051fc` (**101 passed in 23.97 s**), on a local merge of that branch into main `fd8cbd3` (**101 passed in 25.26 s**), and on main after merging PR #3 as `c0b0865` (**101 passed in 23.41 s**). There were no failures, so no fixes were needed.
+
+## P-33 Crew workflow (Windows) · 2026-12-05
+
+Konner ran `python -m pytest -q` in the pinned `.venv` on Windows 11. The first run after adding the crew routes stopped with 2 collection errors from a circular import (AI-14). After the fix, the existing suite passed (**101 passed**), the new `tests/test_crew.py` passed (**24 passed**), and the full suite passed (**125 passed in 42.43 s**).
+
+| Test | What `tests/test_crew.py` checks | Status |
+|---|---|---|
+| T9 | Jordan Lee on SC205 (8 h rest) is saved as blocked, the page names rule 2 and the rest shortfall, a `ComplianceViolationDetected` row is written, and no duty period is added | Pass |
+| T10 | An empty reason gets 400 and changes nothing. An illegal override gets 409 and an `OverrideBlocked` row with user, UTC time and reason. After a 2-hour delay gives exactly 10 h rest, the same override is approved with an `OverrideApplied` row. A stale form gets 409 and changes nothing | Pass |
+| T7 (crew) | Missing duty history: 503 with a retry message, nothing saved, and the approved captain is untouched. A check error during an override: 503, assignment unchanged, `OverrideBlocked` logged, no stack trace | Pass |
+| T4 (crew) | Unknown, non-numeric, negative and oversized crew IDs get 400 with no change; unknown flight or assignment gets 404; a captain can't replace a first officer | Pass |
+| T6 (crew) | A dispatcher's override attempt gets 403 and changes nothing; a passenger gets 403 on crew pages; crew forms need a CSRF token | Pass |
+
+Mutation check: changing the override so an `unknown` result counts as a pass made `test_t7_check_error_blocks_override_and_logs_it` fail (1 failed, 23 passed). The code was restored afterwards.

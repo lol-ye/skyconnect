@@ -100,11 +100,23 @@ def evaluate(
     return CheckResult("fail", violations[0][0], "; ".join(message for _, message in violations))
 
 
-def check(crew_id: int, duty_start: datetime, duty_end: datetime) -> CheckResult:
-    """Check a crew member's duty against the simplified Part 117 rules."""
+def check(
+    crew_id: int,
+    duty_start: datetime,
+    duty_end: datetime,
+    exclude_assignment_id: int | None = None,
+) -> CheckResult:
+    """Check a crew member's duty against the simplified Part 117 rules.
+
+    exclude_assignment_id: re-checking an existing assignment ignores the duty
+    that assignment itself added.
+    """
     start, end = _validate_interval(duty_start, duty_end)
     try:
-        history = crew_api.duty_history(crew_id)
+        if exclude_assignment_id is None:
+            history = crew_api.duty_history(crew_id)
+        else:
+            history = crew_api.duty_history(crew_id, exclude_assignment_id=exclude_assignment_id)
     except Exception:
         current_app.logger.exception("Could not load duty history for crew member %s", crew_id)
         return CheckResult("unknown", None, "The compliance check could not run; try again later.")
