@@ -11,6 +11,7 @@ from .assignments import (
     override,
     propose,
 )
+from .recheck import alert_counts
 
 MAX_ID = (1 << 63) - 1  # SQLite's largest integer; larger ids can't exist
 
@@ -40,7 +41,9 @@ def _show_flight(flight_id, message=None, status=200, failed_check=None):
 @bp.get("/")
 @require_role("scheduler")
 def home():
-    return render_template("crew_home.html", flights=upcoming_flights())
+    return render_template(
+        "crew_home.html", flights=upcoming_flights(), crew_alerts=alert_counts()
+    )
 
 
 @bp.get("/flights/<int:flight_id>")

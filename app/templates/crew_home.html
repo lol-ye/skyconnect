@@ -16,7 +16,12 @@
               <td>{{ flight.origin }} → {{ flight.destination }}</td>
               <td><time datetime="{{ flight.est_dep }}">{{ flight.est_dep[:10] }} {{ flight.est_dep[11:16] }}</time></td>
               <td>{{ flight.status | capitalize }}</td>
-              <td><a href="{{ url_for('crew.flight', flight_id=flight.id) }}">Assign crew</a></td>
+              <td>
+                <a href="{{ url_for('crew.flight', flight_id=flight.id) }}">Assign crew</a>
+                {% set alerts = crew_alerts.get(flight.id, {}) %}
+                {% if alerts.get("blocked") %}<strong class="at-risk">Conflict</strong>{% endif %}
+                {% if alerts.get("pending") %}<strong class="at-risk">Needs re-check</strong>{% endif %}
+              </td>
             </tr>
           {% endfor %}
         </tbody>
