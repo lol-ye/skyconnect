@@ -1,6 +1,6 @@
 # 4. Final architecture and database design
 
-*Architecture part drafted by Konner, 2026-11-21. It describes the prototype as built so far; update it as features land. The database design (ERD) part is Nicholas's.*
+*Architecture part by Konner, drafted 2026-11-21 and updated 2026-12-06 to the build on `main`. The database design (ERD) in section 4.6 is Nicholas's.*
 
 ## 4.1 From the Assignment 3 design to the prototype
 
@@ -21,29 +21,16 @@ Each module owns its own tables and talks to other modules only through events o
 
 ## 4.2 Architecture diagram
 
-```mermaid
-flowchart TB
-  DU([Dispatcher]) --> ID
-  PU([Passenger]) --> ID
-  SU([Crew scheduler]) --> ID
-  ID["Identity and security<br/>login, role check on every route, CSRF"]
-  ID --> DSP
-  ID --> PAS
-  ID --> CRW
-  DSP["Dispatch<br/>flights, delays, at-risk flag"]
-  PAS["Passenger<br/>notices, alternatives, rebooking"]
-  RES["Reservation simulator<br/>stands in for Sabre/Amadeus"]
-  CRW["Crew and Part 117 compliance<br/>assignment, 3 simplified rules, override"]
-  PAS -- rebook --> RES
-  DSP -- FlightDelayed --> BUS
-  CRW -- check and override events --> BUS
-  BUS -- notify passengers --> PAS
-  BUS["Event bus, in-process<br/>change and event saved in one transaction"]
-  BUS -- every event kept --> DB
-  DB[("SQLite database<br/>one owner per table; event_history is insert-only")]
-```
+![SkyConnect architecture: three roles reach five modules through the identity layer; modules call each other through api.py, commit changes and events through the event bus, and the bus delivers FlightDelayed to the passenger and crew modules; all tables live in one SQLite file](figures/architecture.png)
 
-*For the PDF: export this as an image, and submit the editable source with the other diagrams.*
+*Figure 4.1. The prototype as built. Editable source: [`figures/architecture.svg`](figures/architecture.svg).*
+
+Read it from top to bottom, the way a request travels:
+
+- **Identity layer.** Every request from the three roles passes the identity layer first. It signs the user in, takes the user's id and role from the session, checks the role on every route, and checks the CSRF token on every form.
+- **Five modules.** Each module is one Assignment 3 service (table in 4.1). Black arrows between modules are calls through the other module's `api.py`. For example, passenger asks dispatch for alternative flights and rebooks through dispatch's reservation simulator, and crew asks dispatch for a flight's times and calls the Part 117 check. The audit module asks identity only for display names.
+- **Event bus.** Every change goes down through the bus, which commits it to SQLite together with its `event_history` row. The pink arrows show the one event that other modules react to: after a delay commits, `FlightDelayed` goes to the passenger module (notices) and to the crew module (re-check the flight's pilots), the fan-out Assignment 3 designed for a delay. The dashboard is the one difference: it fetches updates instead of receiving them (section 4.5). The other events, listed in the bus, are recorded for the audit log.
+- **Database.** One SQLite file, grouped by owner. No module reads another module's tables. The audit module only reads `event_history` (dotted arrow).
 
 ## 4.3 How a change moves through the system
 
@@ -74,6 +61,8 @@ This is a simple stand-in for Assignment 3's transactional outbox and event brok
 | Managed relational database replicated across zones (AD-07, AD-08) | Cloud deployment isn't required | One SQLite file; each module owns its tables | Still transactional, which the workflows and tests need |
 | Real Sabre/Amadeus and ACARS adapters (AD-04) | No vendor access | A simulated reservation adapter with an outage switch | Lets us demonstrate failure isolation |
 | Separate reporting warehouse (AD-08) | Not needed to show the workflows | Reports query `event_history` directly | Historical analytics is out of the prototype's scope |
+| Live push of flight status to the dashboard (A3 real-time updates, NFR-PER-002) | Server-sent events or WebSockets would add a second kind of server connection for one page | The dispatcher dashboard re-fetches its flight table every 4 s and pauses while the dispatcher types | Meets the 5 s target with plain HTTP; the trade-off is a request every 4 s per open dashboard |
+| Notification providers deliver push, SMS and email notices (A3 assumptions) | No provider accounts, and real messages would need real contact details | Notices go to an in-app inbox, written by the passenger module's `FlightDelayed` subscriber | Shows the 90-second notice path with synthetic data only; a provider adapter could be added behind the same subscriber |
 
 ### Decision log update
 

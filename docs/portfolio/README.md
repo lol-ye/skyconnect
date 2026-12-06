@@ -7,9 +7,9 @@ The final report ("Final Portfolio PDF"). One file per section; Konner compiles 
 | 1 | Executive summary | Konner | — | Written last |
 | 2 | SkyConnect problem | Konner | [`02-skyconnect-problem.md`](02-skyconnect-problem.md) | Draft |
 | 3 | Key requirements | Nicholas | [03-key-requirements.md](03-key-requirements.md) | Draft for review |
-| 4 | Final architecture / database design | Konner (architecture), Nicholas (ERD) | [`04-architecture.md`](04-architecture.md) | Architecture draft with [editable ERD in section 4.6](04-architecture.md#46-database-design) |
-| 5 | Working application | Konner compiles; each writes their slice | [Dispatch](05-working-application-amey.md) · [Passenger and database](05-working-application-nicholas.md) | Crew contribution and final compilation pending |
-| 6 | Requirements traceability | Konner | [`06-traceability.md`](06-traceability.md) | Draft, current status |
+| 4 | Final architecture / database design | Konner (architecture), Nicholas (ERD) | [`04-architecture.md`](04-architecture.md) | Architecture updated 2026-12-06 with the as-built diagram ([`figures/architecture.svg`](figures/architecture.svg)); [editable ERD in section 4.6](04-architecture.md#46-database-design) |
+| 5 | Working application | Konner compiles; each writes their slice | [Dispatch](05-working-application-amey.md) · [Passenger and database](05-working-application-nicholas.md) · [Crew and platform](05-working-application-konner.md) | All three contributions drafted; final compilation pending |
+| 6 | Requirements traceability | Konner | [`06-traceability.md`](06-traceability.md) | Updated 2026-12-06 to the current build; final unless features change |
 | 7 | AI development process | Amey | [`07-ai-development-process.md`](07-ai-development-process.md) | Draft: ten recorded prompts; four authentic screenshots still needed |
 | 8 | Testing | Nicholas | [08-testing.md](08-testing.md) | Draft for review |
 | 9 | AI problems found and corrected | Nicholas | [09-ai-problems.md](09-ai-problems.md) | Draft for review |
@@ -17,7 +17,7 @@ The final report ("Final Portfolio PDF"). One file per section; Konner compiles 
 | 11 | Sprint plan / timeline | Amey | [`11-sprint-plan-timeline.md`](11-sprint-plan-timeline.md) | Draft: four three-week sprints; dates are planning assumptions |
 | 12 | Staffing and budget | Amey | [`12-staffing-budget.md`](12-staffing-budget.md) | Draft: $147,380; basis and tool allowance need team confirmation |
 | 13 | Feedback received and improvements | Nicholas | [Combined draft](13-feedback-improvements.md) · [Amey’s contribution](13-feedback-amey.md) | Awaiting marked submissions and revised pages |
-| 14 | Lessons learned | Amey | [`14-lessons-learned.md`](14-lessons-learned.md) | Amey and Nicholas drafted paragraphs for personal review. Konner’s paragraph is pending. |
+| 14 | Lessons learned | Amey | [`14-lessons-learned.md`](14-lessons-learned.md) | All three paragraphs drafted (Konner’s added 2026-12-06). |
 | 15 | AI-use declaration | Amey | [`15-ai-use-declaration.md`](15-ai-use-declaration.md) | Draft from logs; each teammate must confirm actual tools and use |
 
 Raw material for several sections is already in `docs/` (prompt log, AI issues, test results, portfolio notes) and in `PROJECT_PLAN.md`.
