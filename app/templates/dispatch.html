@@ -1,64 +1,73 @@
 {% extends "base.html" %}
 {% block title %}Dispatcher dashboard{% endblock %}
 {% block content %}
-  <h1>Today's and upcoming flights</h1>
-  <p class="muted">All departure times are in UTC.</p>
-  <p id="dispatch-refresh-status" class="muted" aria-live="polite" data-refresh-ms="4000"></p>
-  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
-  <div id="flights-region">
-  {% if flights %}
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Flight</th><th scope="col">Route</th><th scope="col">Scheduled</th>
-            <th scope="col">Estimated</th><th scope="col">Status</th><th scope="col">Update</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for flight in flights %}
-            <tr>
-              <th scope="row">{{ flight.flight_number }}</th>
-              <td>{{ flight.origin }} → {{ flight.destination }}</td>
-              <td>{{ format_time(flight.sched_dep) }}</td>
-              <td>{{ format_time(flight.est_dep) }}</td>
-              <td>
-                {{ flight.status | capitalize }}
-                {% if flight.status == "delayed" %}<strong class="at-risk">At risk</strong>{% endif %}
-              </td>
-              <td>
-                {% if flight.status != "cancelled" %}
-                  <form class="delay-form" method="post" action="{{ url_for('dispatch.delay', flight_id=flight.id) }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <input type="hidden" name="version" value="{{ flight.version }}">
-                    <label>Total delay (min)
-                      <input type="number" name="minutes" min="1" required>
-                    </label>
-                    <label>Reason
-                      <input name="reason" required>
-                    </label>
-                    <button type="submit">Record delay</button>
-                  </form>
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  {% set flight_badges = {"scheduled": "neutral", "delayed": "warning", "cancelled": "danger"} %}
+  <header class="page-header">
+    <h1>Today's and upcoming flights</h1>
+    <p class="subtitle">All departure times are in UTC.</p>
+  </header>
+  <p id="dispatch-refresh-status" class="muted small" aria-live="polite" data-refresh-ms="4000"></p>
+  {% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>{% endif %}
+  <div class="stack">
+    <div class="card">
+      <div id="flights-region">
+        {% if flights %}
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Flight</th><th scope="col">Route</th><th scope="col">Scheduled</th>
+                  <th scope="col">Estimated</th><th scope="col">Status</th><th scope="col">Update</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for flight in flights %}
+                  <tr>
+                    <th scope="row">{{ flight.flight_number }}</th>
+                    <td>{{ flight.origin }} → {{ flight.destination }}</td>
+                    <td>{{ format_time(flight.sched_dep) }}</td>
+                    <td>{{ format_time(flight.est_dep) }}</td>
+                    <td>
+                      <div class="cell-stack">
+                        <span class="badge badge-{{ flight_badges[flight.status] }}">{{ flight.status | capitalize }}</span>
+                        {% if flight.status == "delayed" %}<span class="badge badge-danger">At risk</span>{% endif %}
+                      </div>
+                    </td>
+                    <td>
+                      {% if flight.status != "cancelled" %}
+                        <form class="delay-form form-grid" method="post" action="{{ url_for('dispatch.delay', flight_id=flight.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <input type="hidden" name="version" value="{{ flight.version }}">
+                          <label>Total delay (min)
+                            <input class="num" type="number" name="minutes" min="1" required>
+                          </label>
+                          <label>Reason
+                            <input name="reason" required>
+                          </label>
+                          <button type="submit">Record delay</button>
+                        </form>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p>No flights are scheduled today or in the next 24 hours.</p>
+        {% endif %}
+      </div>
     </div>
-  {% else %}
-    <p>No flights are scheduled today or in the next 24 hours.</p>
-  {% endif %}
+    <section id="outage-region" class="card stack">
+      <h2>Reservation simulator</h2>
+      <p>Status: <span class="badge badge-{{ 'danger' if reservation_outage else 'neutral' }}"><strong>{{ "Unavailable" if reservation_outage else "Available" }}</strong></span></p>
+      <form method="post" action="{{ url_for('dispatch.reservation_outage') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="{{ 'btn-secondary' if reservation_outage else 'btn-danger' }}" type="submit" name="state" value="{{ 'off' if reservation_outage else 'on' }}">
+          {{ "Restore service" if reservation_outage else "Simulate an outage" }}
+        </button>
+      </form>
+    </section>
   </div>
-  <section id="outage-region" class="reservation-panel">
-    <h2>Reservation simulator</h2>
-    <p>Status: <strong>{{ "Unavailable" if reservation_outage else "Available" }}</strong></p>
-    <form method="post" action="{{ url_for('dispatch.reservation_outage') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" name="state" value="{{ 'off' if reservation_outage else 'on' }}">
-        {{ "Restore service" if reservation_outage else "Simulate an outage" }}
-      </button>
-    </form>
-  </section>
   <script src="{{ url_for('static', filename='dispatch-refresh.js') }}" defer></script>
 {% endblock %}
