@@ -1,6 +1,6 @@
 # Screenshots: ui-after
 
-Taken 2026-12-06T04:28 UTC by `scripts/take_screenshots.mjs` on a throwaway database with the synthetic seed data.
+Taken 2026-12-06T04:38 UTC by `scripts/take_screenshots.mjs` on a throwaway database with the synthetic seed data.
 
 | File | Screen |
 |---|---|

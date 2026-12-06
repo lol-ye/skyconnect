@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Crew for {{ flight.flight_number }}{% endblock %}
 {% block content %}
-  {% set flight_badges = {"scheduled": "neutral", "delayed": "warning", "cancelled": "danger"} %}
+  {% set flight_badges = {"scheduled": "success", "delayed": "warning", "cancelled": "danger"} %}
+  {% set flight_labels = {"scheduled": "On Time"} %}
   {% set assignment_badges = {"blocked": "danger", "pending": "warning"} %}
   {% set check_badges = {"pass": "success", "fail": "danger", "unknown": "warning"} %}
   <header class="page-header">
     <h1>Crew for {{ flight.flight_number }}</h1>
     <p class="subtitle">
-      {{ flight.origin }} → {{ flight.destination }} · <span class="badge badge-{{ flight_badges[flight.status] }}">{{ flight.status | capitalize }}</span><br>
+      {{ flight.origin }} → {{ flight.destination }} · <span class="badge badge-{{ flight_badges[flight.status] }}">{{ flight_labels.get(flight.status, flight.status | capitalize) }}</span><br>
       Duty window checked: {{ duty_start.strftime("%Y-%m-%d %H:%M") }} to {{ duty_end.strftime("%Y-%m-%d %H:%M") }} UTC
     </p>
     <p class="muted">The prototype checks three <strong>simplified</strong> Part 117 rules: no overlapping duty, at least 10 hours of rest, and a duty period of at most 13 hours.</p>

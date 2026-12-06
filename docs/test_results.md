@@ -332,3 +332,10 @@ Screenshots in `docs/screenshots/ui-after/` retaken; the switcher lists English 
 | Full suite | **204 passed in 82.62 s** | Pass |
 
 Screenshots in `docs/screenshots/ui-after/` retaken: the passenger top bar has no language switcher, and the Spanish screenshot (11) is skipped and removed.
+
+## P-50 · "On Time" label on the crew pages
+
+| Run | Result | Status |
+|---|---|---|
+| `tests/test_crew.py` with the new `test_crew_pages_show_on_time_flights_as_a_green_on_time_badge` | 32 passed | Pass |
+| Full suite | **205 passed in 84.90 s** | Pass |

@@ -113,6 +113,19 @@ def test_scheduler_home_lists_todays_flights(scheduler):
     assert b"SC205" in page.data and b"simplified" in page.data
 
 
+def test_crew_pages_show_on_time_flights_as_a_green_on_time_badge(seeded, scheduler):
+    on_time = '<span class="badge badge-success">On Time</span>'
+    home = scheduler.get("/crew/").get_data(as_text=True)
+    assert home.count(on_time) == 3 and "Scheduled</span>" not in home
+    assert on_time in scheduler.get(f"/crew/flights/{SC205}").get_data(as_text=True)
+
+    with seeded.app_context():
+        record_delay(SC205, 30, "Synthetic weather delay", 9002)
+
+    page = scheduler.get(f"/crew/flights/{SC205}").get_data(as_text=True)
+    assert '<span class="badge badge-warning">Delayed</span>' in page and "On Time" not in page
+
+
 def test_compliant_assignment_is_approved_with_duty_check_and_audit(seeded, scheduler):
     response = assign(scheduler, CASEY)
     assert response.status_code == 302

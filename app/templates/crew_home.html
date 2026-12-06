@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Crew scheduling{% endblock %}
 {% block content %}
-  {% set flight_badges = {"scheduled": "neutral", "delayed": "warning", "cancelled": "danger"} %}
+  {% set flight_badges = {"scheduled": "success", "delayed": "warning", "cancelled": "danger"} %}
+  {% set flight_labels = {"scheduled": "On Time"} %}
   <header class="page-header">
     <h1>Crew scheduling</h1>
     <p class="subtitle">Today's and upcoming flights (next 24 hours). All times are in UTC. Assignments are checked against three <strong>simplified</strong> Part 117 rules.</p>
@@ -19,7 +20,7 @@
                 <th scope="row">{{ flight.flight_number }}</th>
                 <td>{{ flight.origin }} → {{ flight.destination }}</td>
                 <td><time datetime="{{ flight.est_dep }}">{{ flight.est_dep[:10] }} {{ flight.est_dep[11:16] }}</time></td>
-                <td><span class="badge badge-{{ flight_badges[flight.status] }}">{{ flight.status | capitalize }}</span></td>
+                <td><span class="badge badge-{{ flight_badges[flight.status] }}">{{ flight_labels.get(flight.status, flight.status | capitalize) }}</span></td>
                 <td>
                   <div class="cell-stack">
                     <a class="btn btn-secondary" href="{{ url_for('crew.flight', flight_id=flight.id) }}">Assign crew</a>
