@@ -272,3 +272,25 @@ Konner's machine, Windows 11, pinned `.venv`.
 | Audit log showed actor ids only | New read-only `identity.api.display_names()`; the page shows "Sam Sched (9003)" and an unknown id as just the id | New `test_audit_log_names_the_actor` | Pass |
 
 Full suite: **168 passed in 76.01 s**. Not rechecked in the browser; the tests assert the same text and order seen in P-43.
+
+## P-45 · Stretch items (three Codex agents)
+
+Each Codex agent ran pytest inside its own worktree and sandbox; Claude reran everything outside the sandbox on Konner's machine (Windows 11, pinned `.venv`).
+
+| Agent and item | Agent's own run | Claude's rerun | Result |
+|---|---|---|---|
+| A · delay re-checks crew (`tests/test_crew_recheck.py`) | 6 new passed; suite 174 | After the AI-19 fix, crew tests 37 passed | Pass |
+| B · four languages (`tests/test_passenger_i18n.py`) | 21 new passed; suite 189 | Included in the merged run | Pass |
+| C · dashboard auto-refresh (`tests/test_dispatch_refresh.py`) | 5 passed, 1 skipped (Node could not start in the sandbox) | 6 passed, including `node --check` | Pass |
+| All three merged on `main` | — | **201 passed in 90.58 s** | Pass |
+
+Browser check (built-in browser, throwaway database seeded with `demo_anchor()`):
+
+| Check | Actual result | Status |
+|---|---|---|
+| Auto-refresh (NFR-PER-002) | Status line "Updated HH:MM:SS UTC" every 4 s. A 60-minute SC205 delay posted in the background appeared in the table 3,868 ms later without a reload | Pass (one measurement, not a 95th percentile) |
+| Pause while editing | After 6 s with 180 typed in the SC101 form: "Paused while you edit" and the typed value kept; the form then submitted normally | Pass |
+| Delay re-checks crew | Casey approved on SC205; the SC205 delay added a CrewAssignmentApproved row with no actor, reason "Automatic re-check after a flight delay", outcome "approved: re-checked after delay" | Pass |
+| Languages (REQ-PP-004) | Pat switched to Español: inbox heading and the stored notice ("Tu vuelo SC101 se ha retrasado 180 minutos.") translated. Switched to Kreyòl ayisyen on the alternatives page: same page returned, `<html lang="ht">`, header and table translated | Pass |
+
+Not covered in the browser: a failing or unknown re-check (it needs duty data the demo seed doesn't create; covered by pytest) and the outage message in each language (covered by pytest).
