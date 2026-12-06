@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from flask import current_app
+
 from .. import events
 from ..compliance import api as compliance
 from ..db import get_db
@@ -75,6 +77,17 @@ def _load_crew_member(conn, crew_id):
     return member
 
 
+def _run_check(crew_id, start, end, **kwargs):
+    """compliance.check, but any error inside it becomes "unknown", never a pass or a 500."""
+    try:
+        return compliance.check(crew_id, start, end, **kwargs)
+    except Exception:
+        current_app.logger.exception("Compliance check failed for crew member %s", crew_id)
+        return compliance.CheckResult(
+            "unknown", None, "The compliance check could not run; try again later."
+        )
+
+
 def _record_check(conn, assignment_id, crew_id, result):
     conn.execute(
         "INSERT INTO compliance_checks (assignment_id, crew_id, result, rule, details, checked_at)"
@@ -95,8 +108,9 @@ def propose(flight_id, crew_id, actor_user_id):
 
     Pass: the assignment is approved and adds its duty period.
     Fail: it is saved as blocked, with the rule that failed.
-    Unknown: nothing is saved (CrewError 503), so the scheduler can retry.
-    Re-proposing a blocked pilot re-checks the same assignment row.
+    Unknown (duty history missing or the check errored): it is saved as
+    pending, not approved, with a retry message (503). Approved crew is untouched.
+    Re-proposing a blocked or pending pilot re-checks the same assignment row.
     """
     with events.transaction() as conn:
         flight = _load_flight(flight_id)
@@ -116,11 +130,8 @@ def propose(flight_id, crew_id, actor_user_id):
             )
 
         start, end = duty_window(flight)
-        result = compliance.check(crew_id, start, end)
-        if result.result == "unknown":
-            raise CrewError(f"{result.details} Nothing was saved; the assignment was not approved.", 503)
-
-        status = "approved" if result.passed else "blocked"
+        result = _run_check(crew_id, start, end)
+        status = {"pass": "approved", "fail": "blocked"}.get(result.result, "pending")
         approved_by, approved_at = (actor_user_id, _now()) if result.passed else (None, None)
         existing = next((row for row in rows if row["crew_id"] == crew_id), None)
         if existing is not None:
@@ -160,6 +171,24 @@ def propose(flight_id, crew_id, actor_user_id):
                 outcome="approved",
             )
             return Outcome(200, f"{member['name']} is assigned to {flight['flight_number']}.", result)
+
+        if status == "pending":
+            # No "pending" event is agreed in PROJECT_PLAN.md, so this uses the
+            # closest agreed type; the outcome and check say the check could not run.
+            events.publish(
+                "ComplianceViolationDetected",
+                entity="crew_assignment",
+                entity_id=assignment_id,
+                actor_user_id=actor_user_id,
+                new_value=details,
+                outcome="pending: check could not run",
+            )
+            return Outcome(
+                503,
+                f"{result.details} {member['name']} is saved as pending and was not approved. "
+                "Use Retry check when duty history is available.",
+                result,
+            )
 
         events.publish(
             "ComplianceViolationDetected",
@@ -218,7 +247,7 @@ def override(assignment_id, crew_id, reason, version, actor_user_id):
             )
 
         start, end = duty_window(flight)
-        result = compliance.check(crew_id, start, end, exclude_assignment_id=assignment_id)
+        result = _run_check(crew_id, start, end, exclude_assignment_id=assignment_id)
         _record_check(conn, assignment_id, crew_id, result)
 
         old_value = {"crew_id": assignment["crew_id"], "status": assignment["status"]}
@@ -340,5 +369,5 @@ def suggest_replacements(crew, assignments, blocked, start, end):
         for member in crew
         if member["role"] == blocked["assigned_role"]
         and member["id"] not in taken
-        and compliance.check(member["id"], start, end).passed
+        and _run_check(member["id"], start, end).passed
     ]

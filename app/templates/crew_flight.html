@@ -26,6 +26,7 @@
               <td>
                 {{ a.status | capitalize }}
                 {% if a.status == "blocked" %}<strong class="at-risk">Conflict</strong>{% endif %}
+                {% if a.status == "pending" %}<strong class="at-risk">Not checked</strong>{% endif %}
               </td>
               <td>
                 {% if check %}
@@ -34,6 +35,14 @@
                 {% else %}—{% endif %}
               </td>
               <td>
+                {% if a.status == "pending" %}
+                  <p>The compliance check could not run, so {{ a.name }} is not approved.</p>
+                  <form class="delay-form" method="post" action="{{ url_for('crew.assign', flight_id=flight.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="crew_id" value="{{ a.crew_id }}">
+                    <button type="submit">Retry check for {{ a.name }}</button>
+                  </form>
+                {% endif %}
                 {% if a.status == "blocked" %}
                   {% set suggested = suggestions.get(a.id, []) %}
                   {% if suggested %}

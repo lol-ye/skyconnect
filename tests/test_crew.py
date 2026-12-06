@@ -264,16 +264,59 @@ def test_t10_stale_form_gets_409_and_changes_nothing(seeded, scheduler):
 # --- T7: the check can't run -----------------------------------------------
 
 
-def test_t7_unknown_check_saves_nothing_and_keeps_approved_crew(seeded, scheduler, monkeypatch):
+def test_t7_missing_history_leaves_the_assignment_pending_and_keeps_approved_crew(
+        seeded, scheduler, monkeypatch):
     assert assign(scheduler, MORGAN).status_code == 302
+    [morgan] = assignments(seeded)
     before = snapshot(seeded)
     monkeypatch.setattr("app.crew.api.duty_history", lambda crew_id, **kwargs: None)
 
     response = assign(scheduler, JORDAN)
     assert response.status_code == 503
-    assert b"try again" in response.data and b"not approved" in response.data
-    assert snapshot(seeded) == before
-    assert [(r["crew_id"], r["status"]) for r in assignments(seeded)] == [(MORGAN, "approved")]
+    page = response.get_data(as_text=True)
+    assert "try again" in page and "pending" in page and "not approved" in page
+    assert "Retry check for Jordan Lee" in page
+
+    morgan_after, jordan = assignments(seeded)
+    assert morgan_after == morgan  # approved crew untouched
+    assert (jordan["crew_id"], jordan["status"], jordan["approved_by"]) == (JORDAN, "pending", None)
+    after = snapshot(seeded)
+    assert after["duty_periods"] == before["duty_periods"]  # no duty added for an unchecked pilot
+    with seeded.app_context():
+        check = get_db().execute(
+            "SELECT result, rule FROM compliance_checks WHERE assignment_id = ?", (jordan["id"],)
+        ).fetchone()
+    assert tuple(check) == ("unknown", None)
+    [event] = audit(seeded, "ComplianceViolationDetected")
+    assert (event["entity_id"], event["outcome"]) == (jordan["id"], "pending: check could not run")
+    assert json.loads(event["new_value"])["check"] == "unknown"
+
+
+def test_t7_retry_after_recovery_rechecks_the_pending_row(seeded, scheduler, monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setattr("app.crew.api.duty_history", lambda crew_id, **kwargs: None)
+        assert assign(scheduler, CASEY).status_code == 503
+    [pending] = assignments(seeded)
+    assert pending["status"] == "pending"
+
+    assert assign(scheduler, CASEY).status_code == 302  # the Retry check button posts this
+    [after] = assignments(seeded)
+    assert (after["id"], after["status"], after["approved_by"]) == (pending["id"], "approved", SCHEDULER)
+    assert after["version"] == pending["version"] + 1
+
+
+def test_t7_error_inside_the_check_is_unknown_not_a_500(seeded, scheduler, monkeypatch):
+    assert assign(scheduler, MORGAN).status_code == 302
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("Synthetic compliance check failure")
+
+    monkeypatch.setattr("app.compliance.api.check", boom)
+    response = assign(scheduler, JORDAN)
+    assert response.status_code == 503
+    assert b"Traceback" not in response.data and b"Synthetic" not in response.data
+    assert [(r["crew_id"], r["status"]) for r in assignments(seeded)] == [
+        (MORGAN, "approved"), (JORDAN, "pending")]
 
 
 def test_t7_check_error_blocks_override_and_logs_it(seeded, scheduler, monkeypatch):

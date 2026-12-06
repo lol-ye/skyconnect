@@ -6,11 +6,13 @@ Instructions for AI coding agents (Codex, Claude Code and others) working in thi
 
 Newest first. Delete a notice once the teammate it's addressed to has acted on it.
 
+**2026-12-05 · From Konner · To Nicholas: T7 now passes, and the earlier T7 wording was wrong.** PR #5 is merged and its finding was right. P-40 changed the crew code to match the plan: when duty history is missing or the check errors, the proposal is **saved as pending** (not approved), with a 503 retry message and a Retry check button, and approved crew is untouched. An error inside the check is now `unknown` (503), not a 500. Ignore the "saves nothing / don't say stays pending" wording in the notice below; it was an AI mistake (AI-16). Please update T7 in `docs/portfolio/08-testing.md` to Pass using the P-40 entry in `docs/test_results.md`. Demo step 5 now behaves as the plan describes.
+
 **2026-12-05 · From Konner · To Nicholas: section 8 can be finished.** The crew workflow is on `main` (P-33 to P-35). Pull first.
 - T9 and T10 now **pass**. Use the P-33, P-34 and P-35 entries in `docs/test_results.md`; the tests are in `tests/test_crew.py`.
 - The scheduler cases for T4 (unknown crew ID, empty override reason), T6 (a dispatcher's override attempt gets 403 and changes nothing) and T7 (missing duty history, check error) pass.
 - T5: `tests/test_crew_restart.py` drives the real crew routes and restarts in a separate process, so T5 no longer relies on the transaction fixture.
-- **T7 wording:** when the compliance check can't run, the app shows a retry message (503), **saves nothing** and keeps any approved crew. It does not create a "pending" assignment. Describe it that way, not as "stays pending".
+- ~~T7 wording: saves nothing, not "stays pending".~~ Superseded by the notice above: it now stays pending.
 - Screenshots of the crew screens haven't been taken yet. Agree with Konner who takes them.
 
 **2026-12-05 · From Konner · To Amey: a function was added to `app/dispatch/api.py`.** `get_flight(flight_id)` is new and read-only. It returns one flight's schedule, or None. The crew module uses it to work out a pilot's duty window, because it may not read the `flights` table directly. Nothing existing changed. Keep it when editing that file, and announce it if you list the module interfaces.
