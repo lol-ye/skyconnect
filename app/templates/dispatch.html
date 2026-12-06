@@ -3,7 +3,9 @@
 {% block content %}
   <h1>Today's and upcoming flights</h1>
   <p class="muted">All departure times are in UTC.</p>
+  <p id="dispatch-refresh-status" class="muted" aria-live="polite" data-refresh-ms="4000"></p>
   {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  <div id="flights-region">
   {% if flights %}
     <div class="table-scroll">
       <table>
@@ -47,7 +49,8 @@
   {% else %}
     <p>No flights are scheduled today or in the next 24 hours.</p>
   {% endif %}
-  <section class="reservation-panel">
+  </div>
+  <section id="outage-region" class="reservation-panel">
     <h2>Reservation simulator</h2>
     <p>Status: <strong>{{ "Unavailable" if reservation_outage else "Available" }}</strong></p>
     <form method="post" action="{{ url_for('dispatch.reservation_outage') }}">
@@ -57,4 +60,5 @@
       </button>
     </form>
   </section>
+  <script src="{{ url_for('static', filename='dispatch-refresh.js') }}" defer></script>
 {% endblock %}

@@ -7,6 +7,8 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 .logout { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 0.875rem; }
 main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
 .muted { color: var(--muted); }
+#dispatch-refresh-status { font-size: 0.875rem; }
+#dispatch-refresh-status:empty { margin: 0; }
 table { width: 100%; border-collapse: collapse; background: #fff; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); font-size: 0.875rem; }
 button { font: inherit; padding: 4px 12px; cursor: pointer; }
