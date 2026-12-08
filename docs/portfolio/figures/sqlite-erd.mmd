@@ -1,0 +1,74 @@
+erDiagram
+    direction LR
+    users ||..o{ bookings : user_id
+    flights ||..o{ bookings : flight_id
+    bookings ||..o{ rebooking_requests : booking_id
+    flights ||..o{ rebooking_requests : from_flight_id
+    flights ||..o{ rebooking_requests : to_flight_id
+    users ||..o{ notifications : user_id
+    flights ||..o{ notifications : flight_id
+    crew_members ||..o{ crew_assignments : crew_id
+    flights ||..o{ crew_assignments : flight_id
+    users |o..o{ crew_assignments : approved_by
+    crew_members ||..o{ duty_periods : crew_id
+    crew_assignments ||..o{ compliance_checks : assignment_id
+    crew_members ||..o{ compliance_checks : crew_id
+
+    users {
+        INTEGER id PK
+        TEXT email
+        TEXT role
+    }
+    flights {
+        INTEGER id PK
+        TEXT flight_number
+        TEXT sched_dep
+    }
+    bookings {
+        INTEGER id PK
+        INTEGER user_id FK
+        INTEGER flight_id FK
+    }
+    rebooking_requests {
+        INTEGER id PK
+        INTEGER booking_id FK
+        INTEGER from_flight_id FK
+        INTEGER to_flight_id FK
+        TEXT request_id
+    }
+    notifications {
+        INTEGER id PK
+        INTEGER user_id FK
+        INTEGER flight_id FK
+        TEXT message
+    }
+    crew_members {
+        INTEGER id PK
+        TEXT employee_no
+        TEXT role
+    }
+    crew_assignments {
+        INTEGER id PK
+        INTEGER crew_id FK
+        INTEGER flight_id FK
+        INTEGER approved_by FK
+    }
+    duty_periods {
+        INTEGER id PK
+        INTEGER crew_id FK
+        TEXT duty_start
+        TEXT duty_end
+    }
+    compliance_checks {
+        INTEGER id PK
+        INTEGER assignment_id FK
+        INTEGER crew_id FK
+        TEXT result
+    }
+    event_history {
+        INTEGER id PK
+        TEXT event_id
+        TEXT entity
+        INTEGER entity_id
+        INTEGER actor_user_id
+    }

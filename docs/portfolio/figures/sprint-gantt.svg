@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="338" viewBox="0 0 900 338" font-family="Calibri, Arial, sans-serif">
+<rect width="900" height="338" fill="#FFFFFF"/>
+<text x="250" y="22" font-size="13" fill="#5B6472">Weeks starting (2027, planning assumption)</text>
+<line x1="250.0" y1="44" x2="250.0" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="253.0" y="38" font-size="12" fill="#5B6472">Jan 4</text>
+<line x1="302.5" y1="44" x2="302.5" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="305.5" y="38" font-size="12" fill="#5B6472">Jan 11</text>
+<line x1="355.0" y1="44" x2="355.0" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="358.0" y="38" font-size="12" fill="#5B6472">Jan 18</text>
+<line x1="407.5" y1="44" x2="407.5" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="410.5" y="38" font-size="12" fill="#5B6472">Jan 25</text>
+<line x1="460.0" y1="44" x2="460.0" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="463.0" y="38" font-size="12" fill="#5B6472">Feb 1</text>
+<line x1="512.5" y1="44" x2="512.5" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="515.5" y="38" font-size="12" fill="#5B6472">Feb 8</text>
+<line x1="565.0" y1="44" x2="565.0" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="568.0" y="38" font-size="12" fill="#5B6472">Feb 15</text>
+<line x1="617.5" y1="44" x2="617.5" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="620.5" y="38" font-size="12" fill="#5B6472">Feb 22</text>
+<line x1="670.0" y1="44" x2="670.0" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="673.0" y="38" font-size="12" fill="#5B6472">Mar 1</text>
+<line x1="722.5" y1="44" x2="722.5" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="725.5" y="38" font-size="12" fill="#5B6472">Mar 8</text>
+<line x1="775.0" y1="44" x2="775.0" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="778.0" y="38" font-size="12" fill="#5B6472">Mar 15</text>
+<line x1="827.5" y1="44" x2="827.5" y2="298" stroke="#E3E7EE" stroke-width="1"/>
+<text x="830.5" y="38" font-size="12" fill="#5B6472">Mar 22</text>
+<text x="12" y="83.0" font-size="14" fill="#1B2A44">Sprint 1 · Foundation</text>
+<rect x="250.0" y="67.0" width="142.5" height="22" rx="4" fill="#2E5C9A"/>
+<text x="257.0" y="82.5" font-size="12.5" fill="#FFFFFF">Jan 4 – Jan 22</text>
+<text x="12" y="123.0" font-size="14" fill="#1B2A44">Sprint 2 · Core development</text>
+<rect x="407.5" y="107.0" width="142.5" height="22" rx="4" fill="#2E5C9A"/>
+<text x="414.5" y="122.5" font-size="12.5" fill="#FFFFFF">Jan 25 – Feb 12</text>
+<text x="12" y="163.0" font-size="14" fill="#1B2A44">Sprint 3 · Integration</text>
+<rect x="565.0" y="147.0" width="142.5" height="22" rx="4" fill="#2E5C9A"/>
+<text x="572.0" y="162.5" font-size="12.5" fill="#FFFFFF">Feb 15 – Mar 5</text>
+<text x="12" y="203.0" font-size="14" fill="#1B2A44">Sprint 4 · Verification and delivery</text>
+<rect x="722.5" y="187.0" width="142.5" height="22" rx="4" fill="#2E5C9A"/>
+<text x="729.5" y="202.5" font-size="12.5" fill="#FFFFFF">Mar 8 – Mar 26</text>
+<text x="12" y="235.0" font-size="14" fill="#1B2A44">Formal testing (functional,</text>
+<text x="12" y="251.0" font-size="14" fill="#1B2A44">non-functional, acceptance)</text>
+<rect x="722.5" y="227.0" width="127.5" height="22" rx="4" fill="#D9822B"/>
+<text x="729.5" y="242.5" font-size="12.5" fill="#1B2A44">Mar 8 – Mar 24</text>
+<text x="12" y="283.0" font-size="14" fill="#1B2A44">Milestones</text>
+<line x1="392.5" y1="58" x2="392.5" y2="269.0" stroke="#1B2A44" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
+<path d="M 392.5 270.0 L 400.5 278.0 L 392.5 286.0 L 384.5 278.0 Z" fill="#1B2A44"/>
+<text x="392.5" y="304.0" font-size="12.5" font-weight="bold" fill="#1B2A44" text-anchor="middle">M1 · Jan 22</text>
+<line x1="550.0" y1="58" x2="550.0" y2="269.0" stroke="#1B2A44" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
+<path d="M 550.0 270.0 L 558.0 278.0 L 550.0 286.0 L 542.0 278.0 Z" fill="#1B2A44"/>
+<text x="550.0" y="304.0" font-size="12.5" font-weight="bold" fill="#1B2A44" text-anchor="middle">M2 · Feb 12</text>
+<line x1="707.5" y1="58" x2="707.5" y2="269.0" stroke="#1B2A44" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
+<path d="M 707.5 270.0 L 715.5 278.0 L 707.5 286.0 L 699.5 278.0 Z" fill="#1B2A44"/>
+<text x="707.5" y="304.0" font-size="12.5" font-weight="bold" fill="#1B2A44" text-anchor="middle">M3 · Mar 5</text>
+<line x1="865.0" y1="58" x2="865.0" y2="269.0" stroke="#1B2A44" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
+<path d="M 865.0 270.0 L 873.0 278.0 L 865.0 286.0 L 857.0 278.0 Z" fill="#1B2A44"/>
+<text x="873.0" y="304.0" font-size="12.5" font-weight="bold" fill="#1B2A44" text-anchor="end">M4 · Mar 26</text>
+</svg>
