@@ -1,6 +1,14 @@
-# Final portfolio (draft)
+# Final portfolio
 
-The final report ("Final Portfolio PDF"). One file per section; Konner compiles them into the PDF at the end. Owners follow `PROJECT_PLAN.md`. Each owner adds their own section file here.
+**Submission version:** [SkyConnect Final Portfolio.pdf](../../SkyConnect%20Final%20Portfolio.pdf) at the repository root, 34 pages. Konner’s Word/PDF final edit supersedes the Markdown source drafts below. Do not rebuild the submission from these older drafts or interpret their historical missing-evidence notes as the current status.
+
+**Amey’s final review, 2026-12-08:** sections 5, 7, 10–12 and 14–15 reviewed in the PDF; section 13 correctly reports no instructor feedback. The PDF includes four AI-process figures, application screenshots, the Gantt chart, editable-diagram references, reconciled 1,130-hour/$147,380 planning tables and the confirmed reflections/declarations. No blocking item was found in Amey’s assigned scope. [Review evidence and remaining submission actions](../submission_review_amey.md).
+
+The Mac startup check passes (P-60, port 5050); the full local suite passed 205 tests. Passenger workflow and outage verification are complete in the current code/evidence. Older 85-test and pending-passenger statements below describe their dated sessions.
+
+## Historical Markdown draft index
+
+The files below preserve the source material and original ownership. Their status cells and handoff notes describe earlier drafts, not the final PDF’s submission status.
 
 | # | Section | Owner | File | Status |
 |---|---|---|---|---|

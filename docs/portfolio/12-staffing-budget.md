@@ -1,5 +1,7 @@
 # 12. Staffing and budget
 
+<a id="Section12"></a>
+
 *Draft by Amey Malhotra, 2026-12-03. Assignment brief: Part 11, p. 7. Basis: the 1,130-hour [backlog](10-product-backlog.md), four-sprint [timeline](11-sprint-plan-timeline.md) and assumptions in [PROJECT_PLAN.md](../../PROJECT_PLAN.md).*
 
 The estimated cost of delivering the proposed local prototype is **$147,380**. The model assumes three part-time developers and one part-time tester across four three-week sprints. The assignment fixes both rates at **$100/hour** and overhead at **30% of labor**. These are planning estimates, not actual wages, student time sheets, expenditure or vendor quotes. The professional staffing model is distinct from the three-student ownership arrangement.

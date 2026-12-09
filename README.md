@@ -35,7 +35,7 @@ Needs Python 3.12 or newer. From the project folder in a terminal:
 ./run.sh --port 5050  # use a different port
 ```
 
-If the script isn't executable, run `bash run.sh`. It does the same steps as `run.ps1`. It has been tested in Git Bash on Windows but not yet on a Mac.
+If the script isn't executable, run `bash run.sh`. It does the same steps as `run.ps1`. It has been tested in Git Bash on Windows and on an Apple Silicon Mac (2026-12-08, Python 3.12.13). If macOS Control Center is using port 5000, run `./run.sh --port 5050` and open http://127.0.0.1:5050.
 
 ## Manual setup (once)
 
@@ -64,7 +64,7 @@ flask --app app reset-db   # drop, recreate and seed the database (instance/skyc
 flask --app app run        # http://127.0.0.1:5000
 ```
 
-The reset seeds the current UTC day. Pat Rivera (`pat.rivera@example.test`) holds booking 1 on SC101. SC105 serves the same route two hours later. The dispatcher and scheduler accounts are `dana.ops@example.test` and `sam.sched@example.test`. All seeded accounts use the local demo password `SkyConnect-demo`; the database stores salted Werkzeug hashes.
+A reset places SC101 one to two hours after the current time, with SC105 on the same route two hours later. Pat Rivera (`pat.rivera@example.test`) holds booking 1 on SC101. The dispatcher and scheduler accounts are `dana.ops@example.test` and `sam.sched@example.test`. All seeded accounts use the local demo password `SkyConnect-demo`; the database stores salted Werkzeug hashes.
 
 Sign in as the dispatcher to view today's and upcoming flights (UTC), record a delay, or simulate a reservation outage. On SC101, enter 180 minutes and a reason to see the estimated departure and at-risk status update. The delay appears in the audit log.
 

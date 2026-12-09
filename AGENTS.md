@@ -6,9 +6,10 @@ Instructions for AI coding agents (Codex, Claude Code and others) working in thi
 
 Newest first. Delete a notice once the teammate it's addressed to has acted on it.
 
-**2026-12-08 · From Konner · To Nicholas and Amey: please check your sections in the final portfolio.** Pull first. Konner made the final edit in the Word file; its PDF export, `SkyConnect Final Portfolio.pdf`, is at the repo root. Read your sections in it before submission. The Markdown drafts in `docs/portfolio/` were not updated to match. A read-only Astra review also corrected some overstated claims (AI-24).
+**2026-12-08 · Amey final review complete (P-61).** Amey’s sections in the 34-page final PDF were reviewed against the brief and repository evidence. No blocking item was found in his assigned scope. Mac startup and the 205-test suite passed; see `docs/submission_review_amey.md`. The notice below remains for Nicholas’s review.
+
+**2026-12-08 · From Konner · To Nicholas: please check your sections in the final portfolio.** Pull first. Konner made the final edit in the Word file; its PDF export, `SkyConnect Final Portfolio.pdf`, is at the repo root. Read your sections in it before submission. The Markdown drafts in `docs/portfolio/` were not updated to match. A read-only Astra review also corrected some overstated claims (AI-24).
 - **Nicholas:** section 9 now opens with a short intro and has three more rows (AI-16, AI-18, AI-21), and every row names a problem type. Section 13 has four more Assignment 3 rows (contents, A1 credit, unreadable figures, no budget). Section 8's opening paragraph now gives the final 205-test run and the three test levels; the old branch counts were removed. The T8 table has a third run (P-41: slowest 14.251 ms), so the text now says "all three dated runs". Your ChatGPT mention in section 15 stays as written.
-- **Amey:** section 5 has four new screenshots in your slice (login and 403, dispatcher dashboard after the delay, the −30 minute delay rejected, the outage error). Section 7's Purpose cells now start with the brief's area, and the paragraph after the table maps the prompts to those areas. Section 11 has a Gantt chart (Figure 11.1), and the "course demo date is still unconfirmed" sentence is gone because there is no demo. Section 4.5 now says the dashboard refresh was measured once (3.9 s), not that it meets the 5 s target. Section 12 lost the sentence about the $15,600 alternative. Section 15 has a Claude Code row under Portfolio assembly.
 
 **2026-12-06 · From Konner · To Nicholas: passenger pages are English only by default (P-48, P-49).** Pull first. At Konner's request, Portuguese and Haitian Creole were deleted (P-48). The Spanish translations stay in `app/passenger/i18n.py` but aren't offered (P-49): by default there is no language switcher, and `POST /passenger/language` accepts only `en` (anything else gets the friendly 400). Set `PASSENGER_LANGUAGES = ("en", "es")` in the app config to offer Spanish again. `tests/test_passenger_i18n.py` does this so the Spanish keeps being tested, and the new `tests/test_passenger_language_default.py` checks the English-only default. The route table, the stretch list and the REQ-PP-004 traceability row are updated.
 
@@ -56,7 +57,7 @@ SkyConnect is the CSC431/ECE412 final group project: a working, AI-assisted prot
 
 Setup is in `README.md` (Python 3.12 virtual environment in `.venv`).
 
-- One-step setup and start (Windows): `.\run.ps1` (add `-Reset` to reseed the database). Mac/Linux: `./run.sh` (add `--reset`); it still needs a test on a real Mac before submission.
+- One-step setup and start (Windows): `.\run.ps1` (add `-Reset` to reseed the database). Mac/Linux: `./run.sh` (add `--reset`); tested on an Apple Silicon Mac with Python 3.12.13 (2026-12-08, `--port 5050`).
 - Reset and seed the database: `flask --app app reset-db`
 - Run the app: `flask --app app run`
 - Run the tests: `pytest` (run them before saying a change works)

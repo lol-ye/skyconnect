@@ -339,3 +339,30 @@ Screenshots in `docs/screenshots/ui-after/` retaken: the passenger top bar has n
 |---|---|---|
 | `tests/test_crew.py` with the new `test_crew_pages_show_on_time_flights_as_a_green_on_time_badge` | 32 passed | Pass |
 | Full suite | **205 passed in 84.90 s** | Pass |
+
+
+## P-60 Actual Mac startup verification (2026-12-08)
+
+Machine: Darwin 27.2.0 arm64 (Apple Silicon); Python 3.12.13. Started from a clean original clone, then fast-forwarded main to b8a5bcc. The local instance directory was empty before startup. No existing database was reset. No source implementation change was needed.
+
+| Check | Command / action | Actual result |
+|---|---|---|
+| Script syntax/help | `bash -n run.sh`; `./run.sh --help` | Both succeeded; script is executable |
+| Environment | `.venv/bin/python --version`; `.venv/bin/python -m pip check` | Python 3.12.13; no broken requirements |
+| Current complete suite | `.venv/bin/python -m pytest -q` | **205 passed in 29.48s** |
+| Port availability | `lsof -nP -iTCP:5000 -sTCP:LISTEN` | macOS Control Center owns port 5000; use 5050 on this machine |
+| Actual script startup | `./run.sh --port 5050` | Pinned-dependency installation step succeeded, synthetic database seeded and Flask started with debug off at 127.0.0.1:5050 |
+| Live login page | HTTP GET `/login` | 200; expected login heading and CSRF token present |
+| Live authenticated dashboard | Cookie-aware HTTP client posts synthetic dispatcher credentials and CSRF token | Login redirects to dispatcher dashboard; final response 200 includes SC101 and SC105 |
+| Seed readback | Read-only SQLite query against instance/skyconnect.sqlite | 3 seeded flights |
+
+The startup/HTTP checks used the actual run.sh server, not only the Flask test client. They did not exercise every browser interaction or repeat the full reservation workflow manually; those are distinct from startup verification. App left running on port 5050 for Amey. README and the stale Mac-test reminder in AGENTS.md were updated locally; no commit or push was requested for this check.
+
+
+## P-61 Final submission review and Mac performance rerun (2026-12-08)
+
+The application/test tree is unchanged from P-60’s **205 passed in 29.48s** on Python 3.12.13. The same full suite was not repeated for documentation-only changes. Main at b8a5bcc also has successful Windows and Ubuntu CI jobs (Actions 48010861696).
+
+`.venv/bin/python -m scripts.t8_performance` used a disposable SQLite database and loopback server on this Mac: recipients [(9001,), (9004,)] committed and visible within **0.001125 s**; **200/200** valid HTTP responses, all within three seconds; nearest-rank p95 **0.000610 s**, maximum **0.007286 s**. Both notice and request checks returned PASS. This new local sequential run is separate from the three historical T8 runs in the PDF and does not measure concurrent load.
+
+All 34 final PDF pages were text-reviewed and rendered for a layout check; section starts and assigned-section claims were checked against the source/evidence. Documentation links/artifacts, backlog/staffing/budget arithmetic and `git diff --check` were checked. The final PDF and application code were left unchanged. See docs/submission_review_amey.md for the recommendation and external submission actions.

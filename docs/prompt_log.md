@@ -65,6 +65,10 @@ Record every significant prompt as it happens. Copy the prompt exactly. Commit m
 | P-58 | 2026-12-07 | Konner Bowles | Codex (GPT-6.2-Astra) | "Now make an astra agent make those changes and any other fixes or improvements it may find along the way" | Apply the portfolio review | Updated passenger evidence, use-case traces, navigation and staffing assumptions. |
 | P-59 | 2026-12-07 | Konner Bowles | Codex (GPT-6.2-Sol) | "The due date is december 9th 2026 so update anything the relies on that" | Record the course deadline and date dependent milestones | Updated the Word portfolio and repo schedule for December 9, 2026. Retained the hypothetical 2027 schedule and left the course demo date unconfirmed. |
 
+| P-60 | 2026-12-08 | Amey Malhotra | Codex (GPT-6) | is run.sh working fine on my maxc | Verify the Mac startup script on Amey’s machine | Fast-forwarded the clean original clone to b8a5bcc, validated bash syntax/help, started ./run.sh --port 5050, verified live dispatcher login and seeded flights; 205 tests passed in 29.48s. Port 5000 is occupied by macOS Control Center. Updated local Mac verification notes; no push. |
+
+| P-61 | 2026-12-08 | Amey Malhotra | Codex (GPT-6) | [Exact prompt](prompts/P-61-final-submission-review.md) | Review the final PDF/main and identify remaining work on Amey’s side | Reviewed all 34 PDF pages and assigned sections, checked artifacts/CI and reran T8 on Mac. No blocking issue in Amey’s scope; corrected documentation drift and source anchors. Individual peer evaluation and final group upload/Teams backup must still be completed or confirmed. |
+
 ## Prompts to consider for the portfolio
 
 - **P-03:** shows a structured prompt with explicit constraints (synthetic data, placeholders for unknowns, known issues to fix).

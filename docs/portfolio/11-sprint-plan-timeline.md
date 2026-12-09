@@ -1,5 +1,7 @@
 # 11. Sprint plan and timeline
 
+<a id="Section11"></a>
+
 *Draft by Amey Malhotra, 2026-12-03. Assignment brief: Parts 9–10, pp. 5–6. Basis: [project plan](../../PROJECT_PLAN.md), [product backlog](10-product-backlog.md) and [staffing budget](12-staffing-budget.md).*
 
 The planning model uses four three-week sprints, with three part-time developers and one tester. It assumes a start on **Monday, January 4, 2027**, for a 12-week delivery horizon. These are hypothetical planning dates, not the student submission schedule or a claim that the work has already occurred. The actual course due date and demo date remain to be confirmed.

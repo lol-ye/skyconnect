@@ -1,8 +1,10 @@
 ﻿# SkyConnect Final Project Plan
 
-CSC431/ECE412 final group assignment · Konner Bowles, Nicholas Badilla, Amey Malhotra · Updated 2026-11-21 · Due **[DUE DATE - TBD]**
+CSC431/ECE412 final group assignment · Konner Bowles, Nicholas Badilla, Amey Malhotra · Planning baseline 2026-11-21 · Submission status reviewed 2026-12-08 · Due **December 9, 2026**
 
 We are building one local web app with two workflows. The first is a crew scheduler resolving an FAA Part 117 conflict, which is the core we guarantee. The second is passenger rebooking after a dispatcher records a delay. Each of us owns the subsystem we designed in Assignment 2, plus a share of the written deliverables.
+
+**Submission reference:** [SkyConnect Final Portfolio.pdf](SkyConnect%20Final%20Portfolio.pdf) is the compiled final report. This plan retains the original planning baseline and historical checkpoints; final implementation status is in the PDF and the dated test evidence. See [Amey’s final review](docs/submission_review_amey.md).
 
 ## What we're building
 
@@ -483,11 +485,11 @@ An alternative basis is to price our own student hours: about 120 h × $100 plus
 
 ## Part 1: issues we already found
 
-We found these by rereading Assignments 1–3 ourselves. The instructor's actual comments still need to be collected and added next to them. The assignment's template has rows only for Assignments 1 and 2, but the instructions say to review Assignments 1–3, so we include Assignment 3 as well.
+We found these by rereading Assignments 1–3 ourselves. The team confirmed in P-55 that no instructor feedback was received for Assignments 1–3; the final portfolio identifies these as self-review findings. The assignment's template has rows only for Assignments 1 and 2, but the instructions say to review Assignments 1–3, so we include Assignment 3 as well.
 
 | Assignment | Issue | What we change |
 |---|---|---|
-| A1–A3 | **[INSTRUCTOR FEEDBACK - TBD]** | Collect each comment, attribute it to its assignment, record the change, and cite the revised page or figure |
+| A1–A3 | No instructor feedback received (team confirmation, P-55) | Section 13 of the final portfolio records team self-review and distinguishes completed improvements from proposed earlier-diagram edits |
 | A1 | "Mangage Closely" typo in the power-interest matrix (p. 8) | Change it to "Manage Closely" |
 | A1 | NFR-PER-002 and NFR-PER-003 give "Team" as their source, which is not a stakeholder | Trace each to a stakeholder, or label it "derived from REQ-…" |
 | A1 | Functional requirements have no acceptance criteria; only the NFRs have them | Add acceptance criteria to the requirements the prototype implements, reusing the test plan |

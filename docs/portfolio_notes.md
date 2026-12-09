@@ -138,3 +138,17 @@ Nicholas’s assigned review of Amey’s December 3 drafts, checked against the 
 | 15 · Declaration | The recorded tools, outputs, limitations and verification methods correspond to the prompt/issue logs. The December 5 addendum covers passenger code, benchmarking, integration and portfolio drafting. | Each person confirms tool/model labels, any additional uses and final wording. |
 
 The section 4.6 ERD link resolves to the editable Mermaid source. Check figure labels again at final PDF page size. The passenger/database slice for section 5 and updated sections 3, 8, 9 and 13 are indexed in the [portfolio](portfolio/README.md).
+
+
+### P-60 Real Mac startup check (2026-12-08)
+
+The previously untested-on-Mac run.sh succeeded on Amey’s Apple Silicon Mac with Python 3.12.13. Syntax/help, dependency step, first database initialization, live credential/CSRF login and rendered dispatcher flight list passed; full suite: 205 passed in 29.48s. macOS Control Center occupies 5000, so use `./run.sh --port 5050`. No application/script code fix was needed. Updated README/AGENTS verification wording and kept evidence edits local. The final-portfolio review notice was relayed to Amey; the PDF review itself was not performed as part of the startup check.
+
+
+### P-61 Final PDF review and go-ahead (2026-12-08)
+
+Reviewed Konner’s 34-page final PDF on main b8a5bcc, including Amey’s sections 5, 7, 10–12, 14–15 and the section 13 statement. The final PDF has the screenshots/Gantt/confirmations absent from older Markdown drafts and correctly describes the current passenger workflow. No blocking issue in Amey’s assigned scope was found. Planning totals reconcile; prior no-feedback confirmation is correctly reflected. Published review detail is docs/submission_review_amey.md.
+
+Preserved the final PDF and all application code. Corrected documentation drift, added the two explicit source anchors the PDF references, acknowledged Amey’s final-review notice and recorded the Mac startup/performance evidence. P-60 full suite: 205 passed in 29.48s; P-61 T8: notices 1.125 ms, 200/200 requests under 3 s, p95 0.610 ms, max 7.286 ms. Reviewed baseline CI passed on Windows and Ubuntu. No new AI-generated code mistake was found; the edits reconcile stale handoff notes with verified final state.
+
+Amey still needs to ensure the separate individual peer evaluation is submitted. Final group upload and Teams backup belong to the group submission process; they are not claimed complete. Nicholas’s personal final-review notice remains. No approval or message was sent on Amey’s behalf; a suggested go-ahead is in the review note.
