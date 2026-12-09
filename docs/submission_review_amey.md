@@ -1,6 +1,6 @@
 # Amey’s final submission review
 
-Reviewed 2026-12-08 against main at b8a5bcc, including **SkyConnect Final Portfolio.pdf**, the nine-page final assignment brief, test evidence, applicable source interfaces and the repository artifacts. This review adds documentation only; the final PDF and application code are unchanged.
+Reviewed 2026-12-08 against main at b8a5bcc, including **SkyConnect Final Portfolio.pdf**, the nine-page final assignment brief, test evidence, applicable source interfaces and the repository artifacts. During publication, remote update f7ccd11 added only the editable Word portfolio; that update was integrated without replacing the reviewed PDF or application files. This review adds documentation only; the final PDF and application code are unchanged.
 
 ## Recommendation
 
@@ -19,7 +19,7 @@ All 34 PDF pages were text-reviewed and rendered for a visual layout check. Cont
 | Section 12, pp. 29–30 | 840 developer + 290 tester hours = $113,000 labor; $33,900 overhead + $480 assumed tools = $147,380. Tester overtime and tool-price assumptions are explicit |
 | Section 13, p. 31 | Correctly states the team received no instructor feedback; self-review is attributed separately and earlier A2 diagram edits are not falsely marked complete |
 | Sections 14–15, pp. 31–34 | Amey’s reflection and AI-use declaration are included alongside teammates’ entries and the recorded confirmations; portfolio assembly is disclosed |
-| Submission artifacts | Source/run instructions, architecture.svg, sqlite-erd.mmd, sprint-gantt.svg, tests and the final PDF are tracked. The GitHub repository is public, so the report’s source links do not require an instructor collaborator invitation |
+| Submission artifacts | Source/run instructions, architecture.svg, sqlite-erd.mmd, sprint-gantt.svg, tests, the final PDF and the editable Word portfolio are tracked. The GitHub repository is public, so the report’s source links do not require an instructor collaborator invitation |
 
 The dashboard’s 3.9-second observation is properly limited to one measurement, not a 95th-percentile claim. Simplified compliance, simulated reservation integration, English-only default and out-of-scope production capabilities are disclosed. The earlier Markdown drafts are historical sources; the portfolio index now makes the final PDF’s precedence explicit.
 
